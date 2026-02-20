@@ -1,9 +1,17 @@
-import Link from "next/link";
-
-export default function Card({subject}: {subject: string}) {
+export default function Card({
+  subject,
+  onClick,
+}: {
+  subject: string;
+  onClick: (subject: string) => void;
+}) {
   return (
-    <a className="block p-30 rounded-lg shadow-sm bg-no-repeat bg-center bg-cover transition-transform duration-300 hover:rotate-1 hover:scale-105"
-      style={{'backgroundImage': `url(https://placehold.co/400x400?text=${encodeURIComponent(subject)})`}}
+    <button
+      className="block rounded-lg bg-cover bg-center bg-no-repeat p-30 shadow-sm transition-transform duration-300 hover:scale-105 hover:rotate-1"
+      style={{
+        backgroundImage: `url(https://placehold.co/400x400?text=${encodeURIComponent(subject)})`,
+      }}
+      onClick={() => onClick(subject)}
     />
   );
 }

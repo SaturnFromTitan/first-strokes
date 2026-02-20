@@ -1,16 +1,20 @@
-import Card from "~/components/Card";
+"use client";
+
+import { useState } from "react";
+
+import Selection from "~/components/Selection";
+import Game from "~/components/Game";
 
 export default function HomePage() {
+  const [subject, setSubject] = useState<string | null>(null);
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center">
-      <div className="grid grid-cols-3 gap-6">
-        <Card subject="Avatar 1"/>
-        <Card subject="Avatar 2"/>
-        <Card subject="Avatar 3"/>
-        <Card subject="Avatar 4"/>
-        <Card subject="Avatar 5"/>
-        <Card subject="Avatar 6"/>
-      </div>
+      {subject === null ? (
+        <Selection onClick={setSubject} />
+      ) : (
+        <Game subject={subject} />
+      )}
     </main>
   );
 }
