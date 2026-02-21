@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Success from "~/components/Success";
 
 type LetterStatus = "correct" | "active" | "pending";
 
@@ -19,6 +20,7 @@ function getLetterStatus(
 
 export default function Game({ subject }: { subject: string }) {
   const [gamePosition, setGamePosition] = useState(0);
+  const isSolved = gamePosition >= subject.length;
 
   const listItems = subject
     .split("")
@@ -34,16 +36,18 @@ export default function Game({ subject }: { subject: string }) {
     function handleKeyDown(event: KeyboardEvent) {
       const currentLetter = subject[gamePosition];
       if (!currentLetter) return;
+
       if (event.key.toLowerCase() === currentLetter.toLowerCase()) {
-        event.preventDefault();
         setGamePosition((prev) => prev + 1);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [subject, gamePosition]);  // TODO: try to make a mistake here
+  }, [subject, gamePosition]); // TODO: try to make a mistake here
 
-  return (
+  return isSolved ? (
+    <Success />
+  ) : (
     <ul className="flex flex-row items-center justify-center">{listItems}</ul>
   );
 }
