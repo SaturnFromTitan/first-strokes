@@ -1,8 +1,18 @@
+import {useState, useEffect} from "react";
+
 export default function Reward() {
+  const [hasBalloons, setHasBalloons] = useState(true);
+
   const rewardId = "1"; // TODO: assign randomly
   const rewardImgPath = `/assets/images/rewards/${rewardId}.webp`;
   const rewardSoundPath = `/assets/sounds/barking-puppy.mp3`;
   const balloons = Array.from({ length: 100 }, (_, index) => <Balloon key={index} />);
+
+  useEffect(() => {
+    const handler = () => setHasBalloons(false);
+    window.addEventListener("click", handler);
+    return () => window.removeEventListener("click", handler);
+  }, [])
 
   return (
     <div>
@@ -19,7 +29,7 @@ export default function Reward() {
         </button>
       </div>
 
-      <div className="fixed inset-0 flex h-screen flex-wrap">{balloons}</div>
+      {hasBalloons && <div className="fixed inset-0 flex h-screen flex-wrap">{balloons}</div>}
     </div>
   );
 }
