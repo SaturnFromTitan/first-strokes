@@ -7,12 +7,12 @@ export default function Selection({
 }) {
   return (
     <div className="grid grid-cols-3 gap-6">
-      <Card subject="Avatar 1" onClick={onClick} />
-      <Card subject="Avatar 2" onClick={onClick} />
-      <Card subject="Avatar 3" onClick={onClick} />
-      <Card subject="Avatar 4" onClick={onClick} />
-      <Card subject="Avatar 5" onClick={onClick} />
-      <Card subject="Avatar 6" onClick={onClick} />
+      <Card subject="Avatar1" onClick={onClick} />
+      <Card subject="Avatar2" onClick={onClick} />
+      <Card subject="Avatar3" onClick={onClick} />
+      <Card subject="Avatar4" onClick={onClick} />
+      <Card subject="Avatar5" onClick={onClick} />
+      <Card subject="Avatar6" onClick={onClick} />
     </div>
   );
 }

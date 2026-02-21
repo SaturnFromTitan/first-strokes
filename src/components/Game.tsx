@@ -38,9 +38,9 @@ export default function Game({ subject }: { subject: string }) {
         event.preventDefault();
         setGamePosition((prev) => prev + 1);
       }
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
     }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [subject, gamePosition]);  // TODO: try to make a mistake here
 
   return (
