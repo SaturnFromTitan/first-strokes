@@ -2,10 +2,11 @@ import {useState, useEffect} from "react";
 
 export default function Reward() {
   const [hasBalloons, setHasBalloons] = useState(true);
-
-  const rewardId = "1"; // TODO: assign randomly
+  const [rewardId, setRewardId] = useState(() => randomInt(6));
   const rewardImgPath = `/assets/images/rewards/${rewardId}.webp`;
   const rewardSoundPath = `/assets/sounds/barking-puppy.mp3`;
+  // FIXME: the balloons are re-calculated on every render which is wasteful
+  // FIXME: they're also calculated when they're never used...
   const balloons = Array.from({ length: 100 }, (_, index) => <Balloon key={index} />);
 
   useEffect(() => {
@@ -34,17 +35,17 @@ export default function Reward() {
   );
 }
 
-function random(num: number): number {
-  return Math.floor(Math.random() * num);
+function randomInt(ceil: number): number {
+  return Math.floor(Math.random() * ceil);
 }
 
 function Balloon() {
-  const r = random(255);
-  const g = random(255);
-  const b = random(255);
-  const mt = random(200);
-  const ml = random(50);
-  const dur = random(5) + 5;
+  const r = randomInt(255);
+  const g = randomInt(255);
+  const b = randomInt(255);
+  const mt = randomInt(200);
+  const ml = randomInt(50);
+  const dur = randomInt(5) + 5;
 
   return (
     <div
