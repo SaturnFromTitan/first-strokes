@@ -43,13 +43,20 @@ export default function Game({ subject }: { subject: string }) {
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
+      // ignore modifier keys
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // ignores special keys like escape, tab, etc.
+      if (event.key.length !== 1) return;
+
       const {subject, gamePosition} = ref.current;
       const currentLetter = subject[gamePosition];
+      // means the game is finished
       if (!currentLetter) return;
 
       if (event.key.toLowerCase() === currentLetter.toLowerCase()) {
         setGamePosition((prev) => prev + 1);
       } else {
+        // to restart the rumble if a wrong key is pressed while rumbling
         setIsRumbling(false);
         setTimeout(() => setIsRumbling(true), 0);
       }
