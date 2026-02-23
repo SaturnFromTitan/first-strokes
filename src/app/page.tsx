@@ -1,16 +1,27 @@
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
+
+import Selection from "~/components/Selection";
+import Game from "~/components/Game";
 
 export default function HomePage() {
+  const [subject, setSubject] = useState<string | null>(null);
+
+  function startGame(subject: string) {
+    setSubject(subject);
+    document.documentElement
+      .requestFullscreen({ navigationUI: "hide" })
+      .catch((err) => console.error(err));
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center">
-      <div className="grid grid-cols-3 gap-6">
-        <img src="https://placehold.co/600x400?text=Avatar 1"></img>
-        <img src="https://placehold.co/600x400?text=Avatar 2"></img>
-        <img src="https://placehold.co/600x400?text=Avatar 3"></img>
-        <img src="https://placehold.co/600x400?text=Avatar 4"></img>
-        <img src="https://placehold.co/600x400?text=Avatar 5"></img>
-        <img src="https://placehold.co/600x400?text=Avatar 6"></img>
-      </div>
+      {subject === null ? (
+        <Selection onClick={startGame} />
+      ) : (
+        <Game subject={subject} />
+      )}
     </main>
   );
 }

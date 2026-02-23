@@ -5,7 +5,8 @@ import { Geist } from "next/font/google";
 
 export const metadata: Metadata = {
   title: "First Strokes",
-  description: "Let your kids explore the digital world with small educational games tailored to their imagination!",
+  description:
+    "Let your kids explore the digital world with small educational games tailored to their imagination!",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
