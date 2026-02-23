@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 
 export default function Reward() {
   const [hasBalloons, setHasBalloons] = useState(true);
@@ -7,13 +7,15 @@ export default function Reward() {
   const rewardSoundPath = `/assets/sounds/barking-puppy.mp3`;
   // FIXME: the balloons are re-calculated on every render which is wasteful
   // FIXME: they're also calculated when they're never used...
-  const balloons = Array.from({ length: 100 }, (_, index) => <Balloon key={index} />);
+  const balloons = Array.from({ length: 100 }, (_, index) => (
+    <Balloon key={index} />
+  ));
 
   useEffect(() => {
     const handler = () => setHasBalloons(false);
     window.addEventListener("click", handler);
     return () => window.removeEventListener("click", handler);
-  }, [])
+  }, []);
 
   return (
     <div>
@@ -30,7 +32,9 @@ export default function Reward() {
         </button>
       </div>
 
-      {hasBalloons && <div className="fixed inset-0 flex h-screen flex-wrap">{balloons}</div>}
+      {hasBalloons && (
+        <div className="fixed inset-0 flex h-screen flex-wrap">{balloons}</div>
+      )}
     </div>
   );
 }
