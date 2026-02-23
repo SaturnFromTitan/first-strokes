@@ -8,10 +8,15 @@ import Game from "~/components/Game";
 export default function HomePage() {
   const [subject, setSubject] = useState<string | null>(null);
 
+  function startGame(subject: string) {
+    setSubject(subject);
+    document.documentElement.requestFullscreen({navigationUI: "hide"});
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center">
       {subject === null ? (
-        <Selection onClick={setSubject} />
+        <Selection onClick={startGame} />
       ) : (
         <Game subject={subject} />
       )}
