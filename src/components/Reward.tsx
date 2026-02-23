@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 
 function randomInt(ceil: number): number {
@@ -10,11 +10,13 @@ export default function Reward() {
   const [rewardId] = useState(() => randomInt(6));
   const rewardImgPath = `/assets/images/rewards/${rewardId}.webp`;
   const rewardSoundPath = `/assets/sounds/barking-puppy.mp3`;
-  // FIXME: the balloons are re-calculated on every render which is wasteful
-  // FIXME: they're also calculated when they're never used...
-  const balloons = Array.from({ length: 100 }, (_, index) => (
-    <Balloon key={index} />
-  ));
+  const balloons = useMemo(
+    () =>
+      hasBalloons
+        ? Array.from({ length: 100 }, (_, index) => <Balloon key={index} />)
+        : [],
+    [hasBalloons],
+  );
 
   useEffect(() => {
     const handler = () => setHasBalloons(false);

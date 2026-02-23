@@ -28,8 +28,8 @@ export default function Game({ subject }: { subject: string }) {
   const [isRumbling, setIsRumbling] = useState(false);
   const [gamePosition, setGamePosition] = useState(0);
   const isSolved = gamePosition >= subject.length;
-  const ref = useRef({subject, gamePosition});
-  ref.current = {subject, gamePosition};
+  const ref = useRef({ subject, gamePosition });
+  ref.current = { subject, gamePosition };
 
   const listItems = subject
     .split("")
@@ -48,7 +48,7 @@ export default function Game({ subject }: { subject: string }) {
       // ignores special keys like escape, tab, etc.
       if (event.key.length !== 1) return;
 
-      const {subject, gamePosition} = ref.current;
+      const { subject, gamePosition } = ref.current;
       const currentLetter = subject[gamePosition];
       // means the game is finished
       if (!currentLetter) return;
@@ -69,12 +69,16 @@ export default function Game({ subject }: { subject: string }) {
     if (!isRumbling) return;
     const id = setTimeout(() => setIsRumbling(false), 200);
     return () => clearTimeout(id);
-  }, [isRumbling])
+  }, [isRumbling]);
 
   return isSolved ? (
     <Success />
   ) : (
-    <ul className={`flex flex-row items-center justify-center ${isRumbling && styles.rumble}`}>{listItems}</ul>
+    <ul
+      className={`flex flex-row items-center justify-center ${isRumbling && styles.rumble}`}
+    >
+      {listItems}
+    </ul>
   );
 }
 
@@ -91,7 +95,9 @@ function Letter({
     [LetterStatus.Pending]: "text-gray-300",
   }[letterStatus];
   return (
-    <li className={`text-9xl select-none tracking-[.5em] uppercase ${colorClass}`}>
+    <li
+      className={`text-9xl tracking-[.5em] uppercase select-none ${colorClass}`}
+    >
       {letter}
     </li>
   );
