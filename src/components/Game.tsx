@@ -2,7 +2,7 @@
 
 import styles from "~/components/Game.module.css";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Success from "~/components/Success";
 
 enum LetterStatus {
@@ -25,9 +25,11 @@ function getLetterStatus(
 }
 
 export default function Game({ subject }: { subject: string }) {
-  const [gamePosition, setGamePosition] = useState(0);
   const [isRumbling, setIsRumbling] = useState(false);
+  const [gamePosition, setGamePosition] = useState(0);
   const isSolved = gamePosition >= subject.length;
+  const ref = useRef({subject, gamePosition});
+  ref.current = {subject, gamePosition};
 
   const listItems = subject
     .split("")
@@ -41,6 +43,7 @@ export default function Game({ subject }: { subject: string }) {
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
+      const {subject, gamePosition} = ref.current;
       const currentLetter = subject[gamePosition];
       if (!currentLetter) return;
 
@@ -53,7 +56,7 @@ export default function Game({ subject }: { subject: string }) {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [subject, gamePosition]);
+  }, []);
 
   useEffect(() => {
     if (!isRumbling) return;
