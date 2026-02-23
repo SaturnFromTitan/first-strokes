@@ -3,18 +3,22 @@
 import { useState, useEffect } from "react";
 import Success from "~/components/Success";
 
-type LetterStatus = "correct" | "active" | "pending";
+enum LetterStatus {
+  Correct = "correct",
+  Active = "active",
+  Pending = "pending",
+}
 
 function getLetterStatus(
   letterPosition: number,
   gamePosition: number,
 ): LetterStatus {
   if (letterPosition < gamePosition) {
-    return "correct";
+    return LetterStatus.Correct;
   } else if (letterPosition === gamePosition) {
-    return "active";
+    return LetterStatus.Active;
   } else {
-    return "pending";
+    return LetterStatus.Pending;
   }
 }
 
@@ -59,12 +63,11 @@ function Letter({
   letter: string;
   letterStatus: LetterStatus;
 }) {
-  const colorClass =
-    letterStatus == "correct"
-      ? "text-green-500"
-      : letterStatus == "active"
-        ? "text-purple-400"
-        : "text-gray-300";
+  const colorClass = {
+    [LetterStatus.Correct]: "text-green-500",
+    [LetterStatus.Active]: "text-purple-400",
+    [LetterStatus.Pending]: "text-gray-300",
+  }[letterStatus];
   return (
     <li className={`text-9xl tracking-[.5em] uppercase ${colorClass}`}>
       {letter}

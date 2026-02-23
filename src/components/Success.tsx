@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
+import Image from "next/image";
 
 export default function Reward() {
   const [hasBalloons, setHasBalloons] = useState(true);
-  const [rewardId, setRewardId] = useState(() => randomInt(6));
+  const [rewardId] = useState(() => randomInt(6));
   const rewardImgPath = `/assets/images/rewards/${rewardId}.webp`;
   const rewardSoundPath = `/assets/sounds/barking-puppy.mp3`;
   // FIXME: the balloons are re-calculated on every render which is wasteful
@@ -20,7 +21,7 @@ export default function Reward() {
   return (
     <div>
       <div className="fixed inset-0 flex flex-col items-center justify-center bg-gray-200">
-        <img src={rewardImgPath} alt="Happy dog" width="1000" height="570" />
+        <Image src={rewardImgPath} alt="Happy dog" width="1000" height="570" />
         <audio src={rewardSoundPath} autoPlay></audio>
         <button
           className="mt-5 rounded-md bg-blue-500 px-5 py-2 text-lg font-medium tracking-wider text-white capitalize hover:bg-blue-700"
