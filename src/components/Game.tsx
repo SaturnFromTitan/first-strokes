@@ -81,7 +81,7 @@ function Letter({
     [LetterStatus.Pending]: "text-gray-300",
   }[letterStatus];
   return (
-    <li className={`text-9xl tracking-[.5em] uppercase ${colorClass}`}>
+    <li className={`text-9xl select-none tracking-[.5em] uppercase ${colorClass}`}>
       {letter}
     </li>
   );
