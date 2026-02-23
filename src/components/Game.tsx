@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "~/components/Game.module.css";
+
 import { useState, useEffect } from "react";
 import Success from "~/components/Success";
 
@@ -24,6 +26,7 @@ function getLetterStatus(
 
 export default function Game({ subject }: { subject: string }) {
   const [gamePosition, setGamePosition] = useState(0);
+  const [isRumbling, setIsRumbling] = useState(false);
   const isSolved = gamePosition >= subject.length;
 
   const listItems = subject
@@ -43,16 +46,25 @@ export default function Game({ subject }: { subject: string }) {
 
       if (event.key.toLowerCase() === currentLetter.toLowerCase()) {
         setGamePosition((prev) => prev + 1);
+      } else {
+        setIsRumbling(false);
+        setTimeout(() => setIsRumbling(true), 0);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [subject, gamePosition]); // TODO: try to make a mistake here
+  }, [subject, gamePosition]);
+
+  useEffect(() => {
+    if (!isRumbling) return;
+    const id = setTimeout(() => setIsRumbling(false), 200);
+    return () => clearTimeout(id);
+  }, [isRumbling])
 
   return isSolved ? (
     <Success />
   ) : (
-    <ul className="flex flex-row items-center justify-center">{listItems}</ul>
+    <ul className={`flex flex-row items-center justify-center ${isRumbling && styles.rumble}`}>{listItems}</ul>
   );
 }
 
