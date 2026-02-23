@@ -10,7 +10,9 @@ export default function HomePage() {
 
   function startGame(subject: string) {
     setSubject(subject);
-    document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    document.documentElement
+      .requestFullscreen({ navigationUI: "hide" })
+      .catch((err) => console.error(err));
   }
 
   return (
