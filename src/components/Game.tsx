@@ -3,7 +3,7 @@
 import styles from "~/components/Game.module.css";
 
 import { useState, useEffect, useRef } from "react";
-import Success from "~/components/Success";
+import Success from "~/components/Reward";
 
 enum LetterStatus {
   Correct = "correct",

@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 
+function randomInt(ceil: number): number {
+  return Math.floor(Math.random() * ceil);
+}
+
 export default function Reward() {
   const [hasBalloons, setHasBalloons] = useState(true);
   const [rewardId] = useState(() => randomInt(6));
@@ -38,10 +42,6 @@ export default function Reward() {
       )}
     </div>
   );
-}
-
-function randomInt(ceil: number): number {
-  return Math.floor(Math.random() * ceil);
 }
 
 function Balloon() {
