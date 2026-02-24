@@ -27,7 +27,7 @@ start:
   pnpm exec next dev --turbo
 
 # Build the application
-build: clean
+build: clean install lint
   pnpm exec next build
 
 db-generate:
