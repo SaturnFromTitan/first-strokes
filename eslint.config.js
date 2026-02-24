@@ -1,4 +1,5 @@
 import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 // @ts-ignore -- no types for this plugin
 import drizzle from "eslint-plugin-drizzle";
@@ -7,7 +8,7 @@ const compat = new FlatCompat({
   baseDirectory: import.meta.dirname,
 });
 
-export default tseslint.config(
+export default defineConfig(
   {
     ignores: [".next"],
   },
