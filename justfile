@@ -11,15 +11,15 @@ clean:
   rm -f tsconfig.tsbuildinfo
 
 # Install the dependencies
-install:
-  pnpm install
+install *ARGS:
+  pnpm install {{ ARGS }}
 
 # wipe dependencies, then install them again
 reinstall: clean install
 
 # Update the dependencies
-update:
-  pnpm update
+update *ARGS:
+  pnpm update {{ ARGS }}
 
 # run formatter on all files
 format:
