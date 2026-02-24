@@ -16,12 +16,11 @@ install:
 
 # run formatter on all files
 format:
-  pnpm exec prettier --write "**/*.{ts,tsx,js,jsx,mdx}" --cache
+  pre-commit run prettier --all-files
 
 # Run all linters and fix issues
-lint: format
-  pnpm exec next lint --fix
-  pnpm exec tsc --noEmit
+lint:
+  pre-commit run --all-files
 
 # TODO: db migrations
 # "db:generate": "drizzle-kit generate",
