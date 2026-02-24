@@ -17,12 +17,6 @@ export default function Reward() {
     ));
   }
 
-  useEffect(() => {
-    const handler = () => setHasBalloons(false);
-    window.addEventListener("click", handler);
-    return () => window.removeEventListener("click", handler);
-  }, []);
-
   return (
     <div>
       <div className="fixed inset-0 flex flex-col items-center justify-center bg-gray-200">
@@ -30,16 +24,19 @@ export default function Reward() {
         <audio src={rewardSoundPath} autoPlay></audio>
         <button
           className="mt-5 rounded-md bg-blue-500 px-5 py-2 text-lg font-medium tracking-wider text-white capitalize hover:bg-blue-700"
-          onClick={() => {
-            window.location.reload();
-          }}
+          onClick={() => window.location.reload()}
         >
           restart
         </button>
       </div>
 
       {hasBalloons && (
-        <div className="fixed inset-0 flex h-screen flex-wrap">{balloons}</div>
+        <div
+          className="fixed inset-0 flex h-screen flex-wrap"
+          onClick={() => setHasBalloons(false)}
+        >
+          {balloons}
+        </div>
       )}
     </div>
   );
