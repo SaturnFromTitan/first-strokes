@@ -27,7 +27,7 @@ lint:
 
 # Start the development server
 start:
-  pnpm exec next dev --turbo
+  pnpm exec next dev
 
 # Build the application
 build:
