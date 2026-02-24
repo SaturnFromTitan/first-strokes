@@ -32,7 +32,7 @@ lint:
 
 # Start the development server
 start:
-  pnpm exec next dev
+  pnpm exec next dev --turbopack
 
 # Build the application
 build:
