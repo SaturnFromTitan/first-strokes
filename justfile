@@ -10,12 +10,16 @@ clean:
   rm -rf .next
   rm -f tsconfig.tsbuildinfo
 
-# Install the npm dependencies
+# Install the dependencies
 install:
   pnpm install
 
 # wipe dependencies, then install them again
 reinstall: clean install
+
+# Update the dependencies
+update:
+  pnpm update
 
 # run formatter on all files
 format:
