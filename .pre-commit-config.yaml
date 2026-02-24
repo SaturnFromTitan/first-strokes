@@ -1,0 +1,31 @@
+repos:
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: pnpm exec prettier
+        language: system
+        types_or: [javascript, jsx, ts, tsx, mdx, json, css, scss, html]
+        args: [--write, --cache]
+      - id: eslint
+        name: eslint
+        entry: pnpm exec eslint
+        language: system
+        types_or: [javascript, jsx, ts, tsx, mdx]
+        args: [--fix]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude_types: [diff, pdf]
+      - id: end-of-file-fixer
+        exclude_types: [diff, pdf]
+      - id: check-added-large-files
+      - id: check-toml
+      - id: check-json
+        exclude: |
+          (?x)^(
+            tsconfig.json
+          )$
+      - id: check-xml
+      - id: check-yaml
