@@ -14,6 +14,9 @@ clean:
 install:
   pnpm install
 
+# wipe dependencies, then install them again
+reinstall: clean install
+
 # run formatter on all files
 format:
   pre-commit run prettier --all-files
@@ -27,7 +30,7 @@ start:
   pnpm exec next dev --turbo
 
 # Build the application
-build: clean install lint
+build:
   pnpm exec next build
 
 db-generate:
