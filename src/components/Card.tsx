@@ -4,7 +4,7 @@ const subjectSchema = z
   .string()
   .min(1)
   .max(255)
-  .regex(/^[a-zA-Z]+$/, "Subject cannot contain whitespace");
+  .regex(/^[a-zA-Z1-9]+$/, "Subject cannot contain whitespace");
 
 export default function Card({
   subject,
