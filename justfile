@@ -9,6 +9,7 @@ clean:
   rm -rf node_modules
   rm -rf .next
   rm -f tsconfig.tsbuildinfo
+  rm -f pnpm-lock.yaml
 
 # Install the dependencies
 install *ARGS:
