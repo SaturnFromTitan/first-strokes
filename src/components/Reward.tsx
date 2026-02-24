@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 function randomInt(ceil: number): number {
@@ -10,13 +10,12 @@ export default function Reward() {
   const [rewardId] = useState(() => randomInt(6));
   const rewardImgPath = `/assets/images/rewards/${rewardId}.webp`;
   const rewardSoundPath = `/assets/sounds/barking-puppy.mp3`;
-  const balloons = useMemo(
-    () =>
-      hasBalloons
-        ? Array.from({ length: 100 }, (_, index) => <Balloon key={index} />)
-        : [],
-    [hasBalloons],
-  );
+  let balloons = [];
+  if (hasBalloons) {
+    balloons = Array.from({ length: 100 }, (_, index) => (
+      <Balloon key={index} />
+    ));
+  }
 
   useEffect(() => {
     const handler = () => setHasBalloons(false);
