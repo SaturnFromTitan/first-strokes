@@ -22,12 +22,6 @@ format:
 lint:
   pre-commit run --all-files
 
-# TODO: db migrations
-# "db:generate": "drizzle-kit generate",
-# "db:migrate": "drizzle-kit migrate",
-# "db:push": "drizzle-kit push",
-# "db:studio": "drizzle-kit studio",
-
 # Start the development server
 start:
   pnpm exec next dev --turbo
@@ -35,3 +29,15 @@ start:
 # Build the application
 build: clean
   pnpm exec next build
+
+db-generate:
+  drizzle-kit generate
+
+db-migrate:
+  drizzle-kit migrate
+
+db-push:
+  drizzle-kit push
+
+db-studio:
+  drizzle-kit studio
