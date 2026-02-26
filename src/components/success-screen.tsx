@@ -26,6 +26,12 @@ interface ConfettiPiece {
   size: number;
 }
 
+interface SparklePiece {
+  id: number;
+  left: number;
+  top: number;
+}
+
 function generateConfetti(): ConfettiPiece[] {
   return Array.from({ length: 30 }, (_, index) => ({
     id: index,
@@ -37,28 +43,25 @@ function generateConfetti(): ConfettiPiece[] {
   }));
 }
 
-export function SuccessScreen({
-  avatarName: _avatarName,
-  onHome,
-}: SuccessScreenProps) {
-  const [confetti, setConfetti] = useState<ConfettiPiece[]>([]);
-  const [showPuppy, setShowPuppy] = useState(false);
-  const [showText, setShowText] = useState(false);
+function generateSparkles(): SparklePiece[] {
+  return Array.from({ length: 6 }, (_, index) => ({
+    id: index,
+    left: 15 + Math.random() * 70,
+    top: 15 + Math.random() * 70,
+  }));
+}
 
-  useEffect(() => {
-    setConfetti(generateConfetti());
-    const puppyTimer = setTimeout(() => setShowPuppy(true), 300);
-    const textTimer = setTimeout(() => setShowText(true), 800);
+const REWARD_COUNT = 6;
 
-    return () => {
-      clearTimeout(puppyTimer);
-      clearTimeout(textTimer);
-    };
-  }, []);
-
+function CelebrationEffects({
+  confetti,
+  sparkles,
+}: {
+  confetti: ConfettiPiece[];
+  sparkles: SparklePiece[];
+}) {
   return (
-    <main className="bg-background relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden p-6">
-      <audio src="/assets/sounds/barking-puppy.mp3" autoPlay />
+    <>
       {confetti.map((piece) => (
         <div
           key={piece.id}
@@ -73,15 +76,14 @@ export function SuccessScreen({
           }}
         />
       ))}
-
-      {Array.from({ length: 6 }).map((_, index) => (
+      {sparkles.map((piece) => (
         <div
-          key={`sparkle-${index}`}
+          key={`sparkle-${piece.id}`}
           className="animate-sparkle pointer-events-none absolute text-3xl"
           style={{
-            left: `${15 + Math.random() * 70}%`,
-            top: `${15 + Math.random() * 70}%`,
-            animationDelay: `${index * 0.3}s`,
+            left: `${piece.left}%`,
+            top: `${piece.top}%`,
+            animationDelay: `${piece.id * 0.3}s`,
           }}
         >
           <svg
@@ -94,30 +96,47 @@ export function SuccessScreen({
           </svg>
         </div>
       ))}
+    </>
+  );
+}
 
-      {showPuppy && (
-        <div className="animate-bounce-in border-secondary bg-card relative h-56 w-56 overflow-hidden rounded-3xl border-4 shadow-2xl sm:h-72 sm:w-72">
-          <Image
-            src="/assets/images/rewards/5.webp"
-            alt="A happy little puppy celebrating your success"
-            fill
-            className="object-cover"
-          />
-        </div>
-      )}
+export function SuccessScreen({
+  avatarName: _avatarName,
+  onHome,
+}: SuccessScreenProps) {
+  const [confetti, setConfetti] = useState<ConfettiPiece[]>([]);
+  const [sparkles, setSparkles] = useState<SparklePiece[]>([]);
+  const [rewardId, setRewardId] = useState(0);
 
-      {showText && (
-        <div className="animate-bounce-in flex flex-col items-center gap-4">
-          <h1 className="text-primary text-center text-4xl font-bold text-balance sm:text-6xl">
-            Amazing Job!
-          </h1>
-        </div>
-      )}
+  useEffect(() => {
+    setConfetti(generateConfetti());
+    setSparkles(generateSparkles());
+    setRewardId(Math.floor(Math.random() * REWARD_COUNT));
+  }, []);
+
+  return (
+    <main className="bg-background relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden p-6">
+      <audio src="/assets/sounds/barking-puppy.mp3" autoPlay />
+      <CelebrationEffects confetti={confetti} sparkles={sparkles} />
+
+      <div className="animate-bounce-in border-secondary bg-card relative h-56 w-56 overflow-hidden rounded-3xl border-4 shadow-2xl sm:h-72 sm:w-72">
+        <Image
+          src={`/assets/images/rewards/${rewardId}.webp`}
+          alt="A happy little puppy celebrating your success"
+          fill
+          className="object-cover"
+        />
+      </div>
+
+      <div className="animate-bounce-in flex flex-col items-center gap-4">
+        <h1 className="text-primary text-center text-4xl font-bold text-balance sm:text-6xl">
+          Amazing Job!
+        </h1>
+      </div>
 
       <button
         onClick={onHome}
         className="animate-bounce-in bg-primary text-primary-foreground z-10 flex items-center gap-3 rounded-2xl px-10 py-4 text-xl font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
-        style={{ animationDelay: "1s" }}
       >
         <Home className="h-6 w-6" />
         Play Again
