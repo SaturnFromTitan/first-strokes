@@ -1,27 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-import Selection from "~/components/Selection";
-import Game from "~/components/Game";
+import { LoginScreen } from "~/components/login-screen";
+import { LoadingPage } from "~/components/loading-page";
+import { useAuth } from "~/lib/auth-context";
 
 export default function HomePage() {
-  const [subject, setSubject] = useState<string | null>(null);
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
 
-  function startGame(subject: string) {
-    setSubject(subject);
-    document.documentElement
-      .requestFullscreen({ navigationUI: "hide" })
-      .catch((err) => console.error(err));
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.replace("/home");
+    }
+  }, [user, isLoading, router]);
+
+  if (isLoading) {
+    return <LoadingPage />;
   }
 
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center">
-      {subject === null ? (
-        <Selection onClick={startGame} />
-      ) : (
-        <Game subject={subject} />
-      )}
-    </main>
-  );
+  if (user) {
+    return null;
+  }
+
+  return <LoginScreen />;
 }
