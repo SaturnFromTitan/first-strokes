@@ -1,37 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { LetterGame } from "~/components/letter-game";
+import { LoadingPage } from "~/components/loading-page";
 import { SuccessScreen } from "~/components/success-screen";
-import { useAuth } from "~/lib/auth-context";
 import { useAvatars } from "~/lib/avatar-context";
+import { useRequireAuth } from "~/hooks/use-require-auth";
 
 export default function PlayAvatarRoute() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading } = useRequireAuth();
   const { avatars } = useAvatars();
   const router = useRouter();
   const params = useParams();
   const [completed, setCompleted] = useState(false);
 
-  useEffect(() => {
-    if (!isLoading && !user) {
-      router.replace("/");
-    }
-  }, [user, isLoading, router]);
-
   const avatarId = Number(params.id);
   const avatar = avatars.find((entry) => entry.id === avatarId);
 
   if (isLoading || !user) {
-    return (
-      <main className="bg-background flex min-h-screen items-center justify-center">
-        <div className="animate-float text-primary text-4xl font-semibold">
-          Loading...
-        </div>
-      </main>
-    );
+    return <LoadingPage />;
   }
 
   if (!avatar) {
