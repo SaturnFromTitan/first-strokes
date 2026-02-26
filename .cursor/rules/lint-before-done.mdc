@@ -1,0 +1,14 @@
+---
+description: Run just lint when done and fix any issues
+alwaysApply: true
+---
+
+# Lint Before Done
+
+When you think you're done with a task:
+
+1. Run `just lint` in the project root.
+2. If the command fails or reports issues, fix them (e.g. ESLint/Prettier errors, trailing whitespace).
+3. Re-run `just lint` until it passes.
+
+Do not consider the task complete until `just lint` succeeds.
