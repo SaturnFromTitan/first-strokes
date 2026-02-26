@@ -7,7 +7,9 @@ import './src/env.ts';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  reactCompiler: true,
+  experimental: {
+    reactCompiler: true,
+  },
   // these are validated as separate CI checks
   eslint: {
     ignoreDuringBuilds: true,
