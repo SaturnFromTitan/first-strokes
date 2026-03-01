@@ -3,6 +3,7 @@
 import { Keyboard, LogOut, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { LegalLinks } from "~/components/legal-links";
 import { useAuth } from "~/lib/auth-context";
 
 export function HomeScreen() {
@@ -48,6 +49,10 @@ export function HomeScreen() {
         <LogOut className="h-5 w-5" />
         Sign Out
       </button>
+
+      <div className="mt-2">
+        <LegalLinks />
+      </div>
     </main>
   );
 }

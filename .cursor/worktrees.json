@@ -1,3 +1,7 @@
 {
-  "setup-worktree": ["just install", "echo 'setup complete'"]
+  "setup-worktree": [
+    "just install",
+    "cp $ROOT_WORKTREE_PATH/.env .env",
+    "echo 'setup complete'"
+  ]
 }

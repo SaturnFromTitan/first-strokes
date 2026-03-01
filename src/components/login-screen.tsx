@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { LegalLinks } from "~/components/legal-links";
 import { useAuth } from "~/lib/auth-context";
 
 function GoogleIcon() {
@@ -70,6 +71,10 @@ export function LoginScreen() {
         <GoogleIcon />
         Sign in with Google
       </button>
+
+      <div className="mt-2">
+        <LegalLinks />
+      </div>
     </main>
   );
 }
