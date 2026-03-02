@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { sanitizeAvatarName } from "~/lib/avatar-name";
 import { useAuth } from "~/lib/auth-context";
 import {
   getAvatarsAction,
@@ -46,7 +47,12 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
 
       try {
         const fetchedAvatars = await getAvatarsAction();
-        setAvatars(fetchedAvatars);
+        setAvatars(
+          fetchedAvatars.map((a) => ({
+            ...a,
+            name: sanitizeAvatarName(a.name),
+          })),
+        );
       } catch {
         setAvatars([]);
       } finally {
@@ -58,9 +64,10 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
   }, [user, authLoading]);
 
   const updateAvatarState = (id: number, name: string, image: string) => {
+    const sanitized = sanitizeAvatarName(name);
     setAvatars((prev) =>
       prev.map((avatar) =>
-        avatar.id === id ? { ...avatar, name, image } : avatar,
+        avatar.id === id ? { ...avatar, name: sanitized, image } : avatar,
       ),
     );
   };

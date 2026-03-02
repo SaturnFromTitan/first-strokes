@@ -2,6 +2,7 @@
 
 import { and, asc, eq } from 'drizzle-orm';
 
+import { sanitizeAvatarName } from '~/lib/avatar-name';
 import { DEFAULT_AVATAR_TEMPLATES } from '~/lib/default-avatars';
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
@@ -70,7 +71,7 @@ export async function saveAvatarsAction(avatarUpdates: AvatarUpdateInput[]) {
       await tx
         .update(avatars)
         .set({
-          name: avatar.name,
+          name: sanitizeAvatarName(avatar.name),
           imageUrl: avatar.image,
           order: avatar.order,
         })
