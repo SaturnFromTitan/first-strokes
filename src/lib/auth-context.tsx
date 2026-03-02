@@ -1,14 +1,17 @@
 "use client";
 
+import { createContext, useCallback, useContext, type ReactNode } from "react";
 import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+  signIn as nextAuthSignIn,
+  signOut as nextAuthSignOut,
+  useSession,
+} from "next-auth/react";
+
+import { DEV_USER_ID } from "~/lib/constants";
+import { isAuthDisabled } from "~/lib/dev-mode";
 
 interface User {
+  id: string;
   name: string;
   email: string;
   avatar: string;
@@ -19,40 +22,71 @@ interface AuthContextType {
   isLoading: boolean;
   signInWithGoogle: () => void;
   signOut: () => void;
+  isAuthDisabled: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const DEV_USER: User = {
+  id: DEV_USER_ID,
+  name: "Dev User",
+  email: "dev@localhost",
+  avatar: "",
+};
+
+function sessionToUser(session: {
+  user: {
+    id: string;
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+  };
+}): User {
+  return {
+    id: session.user.id,
+    name: session.user.name ?? "Player",
+    email: session.user.email ?? "",
+    avatar: session.user.image ?? "",
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: session, status } = useSession();
+  const isDevMode = isAuthDisabled();
 
-  useEffect(() => {
-    const stored = localStorage.getItem("first-strokes-user");
-    if (stored) {
-      setUser(JSON.parse(stored) as User);
+  const user: User | null = isDevMode
+    ? DEV_USER
+    : session?.user
+      ? sessionToUser(session)
+      : null;
+
+  const isLoading = isDevMode ? false : status === "loading";
+
+  const signInWithGoogle = useCallback(() => {
+    if (isDevMode) {
+      window.location.href = "/home";
+      return;
     }
-    setIsLoading(false);
-  }, []);
+    void nextAuthSignIn("google", { callbackUrl: "/home" });
+  }, [isDevMode]);
 
-  const signInWithGoogle = () => {
-    const mockUser: User = {
-      name: "Player",
-      email: "player@example.com",
-      avatar: "",
-    };
-    localStorage.setItem("first-strokes-user", JSON.stringify(mockUser));
-    setUser(mockUser);
-  };
-
-  const signOut = () => {
-    localStorage.removeItem("first-strokes-user");
-    setUser(null);
-  };
+  const signOut = useCallback(() => {
+    if (isDevMode) {
+      window.location.href = "/";
+      return;
+    }
+    void nextAuthSignOut({ callbackUrl: "/" });
+  }, [isDevMode]);
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, signInWithGoogle, signOut }}
+      value={{
+        user,
+        isLoading,
+        signInWithGoogle,
+        signOut,
+        isAuthDisabled: isDevMode,
+      }}
     >
       {children}
     </AuthContext.Provider>

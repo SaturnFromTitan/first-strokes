@@ -1,5 +1,8 @@
 set shell := ["bash", "-c"]
 
+# Define a variable for the db docker container name
+DB_CONTAINER_NAME := "first-strokes-postgres"
+
 # default recipe to display help information
 @list:
   just --list
@@ -31,21 +34,37 @@ lint:
   pre-commit run --all-files
 
 # Start the development server
-start:
+start: db-start db-migrate
+  pnpm exec tsx scripts/seed-dev-user.ts
+  rm -rf .next
   pnpm exec next dev --turbopack
 
 # Build the application
 build:
   pnpm exec next build
 
+# starts a local postgres instance via docker
+db-start:
+  ./start-database.sh
+
+db-stop:
+  docker stop {{DB_CONTAINER_NAME}}
+
+# deletes the local postgres instance
+db-wipe:
+  docker rm -f {{DB_CONTAINER_NAME}}
+
+# generates the database schema
 db-generate:
-  drizzle-kit generate
+  pnpm exec drizzle-kit generate
 
+# applies the database schema
 db-migrate:
-  drizzle-kit migrate
+  pnpm exec drizzle-kit migrate
 
+# pushes the database schema to the local postgres instance
 db-push:
-  drizzle-kit push
+  pnpm exec drizzle-kit push
 
 db-studio:
-  drizzle-kit studio
+  pnpm exec drizzle-kit studio

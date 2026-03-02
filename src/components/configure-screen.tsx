@@ -1,40 +1,144 @@
 "use client";
 
-import { ArrowLeft, Save, Upload } from "lucide-react";
+import { upload } from "@vercel/blob/client";
+import { ArrowLeft, Upload } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { LoadingPage } from "~/components/loading-page";
 import { useAvatars } from "~/lib/avatar-context";
+import { useAuth } from "~/lib/auth-context";
+
+import {
+  ALLOWED_CONTENT_TYPES,
+  MAX_FILE_SIZE_BYTES,
+} from "~/lib/upload-constants";
+
+function proxyUrl(avatarId: number): string {
+  return `/api/avatar/image/${avatarId}?t=${Date.now()}`;
+}
 
 export function ConfigureScreen() {
-  const { avatars, updateAvatar, saveAvatars } = useAvatars();
+  const { user, isAuthDisabled } = useAuth();
+  const {
+    avatars,
+    isLoading,
+    updateAvatarState,
+    saveAvatarImage,
+    saveAvatars,
+  } = useAvatars();
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
+  const [isNameDirty, setIsNameDirty] = useState(false);
+  const [isSavingNames, setIsSavingNames] = useState(false);
+  const savePromiseRef = useRef<Promise<void> | null>(null);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const handleImageUpload = (id: number, file: File) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const avatar = avatars.find((entry) => entry.id === id);
-      if (avatar) {
-        updateAvatar(id, avatar.name, reader.result as string);
+  if (isLoading) {
+    return <LoadingPage />;
+  }
+
+  const handleImageUpload = async (id: number, file: File) => {
+    if (!user) {
+      throw new Error("You must be signed in to upload files");
+    }
+    if (!ALLOWED_CONTENT_TYPES.includes(file.type)) {
+      throw new Error("Unsupported file type");
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      throw new Error("Image must be smaller than 4MB");
+    }
+
+    const avatar = avatars.find((entry) => entry.id === id);
+    if (!avatar) {
+      console.error(`Avatar with id ${id} not found in local state`);
+      return;
+    }
+
+    // In dev mode: upload via API route (avoids Server Action RSC nesting limit).
+    if (isAuthDisabled) {
+      const formData = new FormData();
+      formData.append("avatarId", String(id));
+      formData.append("file", file);
+      const res = await fetch("/api/avatar/upload", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(err.error ?? "Upload failed");
       }
-    };
-    reader.readAsDataURL(file);
+      updateAvatarState(id, avatar.name, proxyUrl(id));
+      return;
+    }
+
+    const pathname = `${user.id}/${id}`;
+    const uploadedBlob = await upload(pathname, file, {
+      access: "private",
+      handleUploadUrl: "/api/avatar/upload-token",
+    });
+
+    await saveAvatarImage(id, uploadedBlob.url);
+    updateAvatarState(id, avatar.name, proxyUrl(id));
   };
 
-  const handleSave = () => {
-    saveAvatars();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  const persistNamesIfDirty = async () => {
+    if (savePromiseRef.current) {
+      await savePromiseRef.current;
+    }
+    if (!isNameDirty) {
+      return;
+    }
+
+    const savePromise = (async () => {
+      setIsSavingNames(true);
+      try {
+        await saveAvatars();
+        setIsNameDirty(false);
+      } catch (error) {
+        console.error("Failed to save avatar names", error);
+        throw error;
+      } finally {
+        setIsSavingNames(false);
+      }
+    })();
+
+    savePromiseRef.current = savePromise;
+    try {
+      await savePromise;
+    } finally {
+      if (savePromiseRef.current === savePromise) {
+        savePromiseRef.current = null;
+      }
+    }
+  };
+
+  const handleBack = async () => {
+    try {
+      await persistNamesIfDirty();
+      router.push("/home");
+    } catch {
+      // Keep user on page to retry after failed save.
+    }
   };
 
   return (
     <main className="bg-background flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
-      <h1 className="text-primary text-3xl font-bold md:text-4xl">
-        Configure Friends!
-      </h1>
+      <div className="relative flex w-full max-w-3xl items-center justify-center">
+        <button
+          onClick={() => void handleBack()}
+          disabled={isSavingNames}
+          className="border-border bg-card text-card-foreground absolute left-0 flex items-center gap-2 rounded-2xl border-2 px-5 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <ArrowLeft className="h-5 w-5" />
+          Home
+        </button>
+        <h1 className="text-primary text-3xl font-bold md:text-4xl">
+          Configure Friends!
+        </h1>
+      </div>
       <div className="w-full max-w-3xl">
         <p className="text-muted-foreground text-center text-base leading-relaxed font-medium text-balance md:text-lg">
           Please upload pictures of family members, friends or stuffed animals
@@ -73,7 +177,7 @@ export function ConfigureScreen() {
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) {
-                    handleImageUpload(avatar.id, file);
+                    void handleImageUpload(avatar.id, file);
                   }
                 }}
               />
@@ -81,35 +185,18 @@ export function ConfigureScreen() {
             <input
               type="text"
               value={avatar.name}
-              onChange={(event) =>
-                updateAvatar(avatar.id, event.target.value, avatar.image)
-              }
+              onChange={(event) => {
+                updateAvatarState(avatar.id, event.target.value, avatar.image);
+                setIsNameDirty(true);
+              }}
+              onBlur={() => {
+                void persistNamesIfDirty();
+              }}
               className="border-border bg-background text-foreground focus:border-primary w-full rounded-xl border-2 px-4 py-3 text-center text-lg font-semibold transition-colors outline-none"
               placeholder="Enter name..."
             />
           </div>
         ))}
-      </div>
-
-      <div className="flex gap-4">
-        <button
-          onClick={() => router.push("/home")}
-          className="border-border bg-card text-card-foreground flex items-center gap-2 rounded-2xl border-2 px-8 py-4 text-lg font-semibold shadow transition-all hover:scale-105 active:scale-95"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          Back
-        </button>
-        <button
-          onClick={handleSave}
-          className={`flex items-center gap-3 rounded-2xl px-10 py-4 text-lg font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${
-            saved
-              ? "bg-accent text-accent-foreground"
-              : "bg-primary text-primary-foreground"
-          }`}
-        >
-          <Save className="h-6 w-6" />
-          {saved ? "Saved!" : "Save"}
-        </button>
       </div>
     </main>
   );

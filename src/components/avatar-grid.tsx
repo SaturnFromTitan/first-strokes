@@ -4,11 +4,16 @@ import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
+import { LoadingPage } from "~/components/loading-page";
 import { useAvatars } from "~/lib/avatar-context";
 
 export function AvatarGrid() {
-  const { avatars } = useAvatars();
+  const { avatars, isLoading } = useAvatars();
   const router = useRouter();
+
+  if (isLoading) {
+    return <LoadingPage />;
+  }
 
   return (
     <main className="bg-background flex min-h-screen flex-col items-center gap-8 p-6">
