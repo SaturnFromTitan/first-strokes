@@ -31,21 +31,33 @@ lint:
   pre-commit run --all-files
 
 # Start the development server
-start:
+start: db-start db-migrate
+  pnpm exec tsx scripts/seed-dev-user.ts
   pnpm exec next dev --turbopack
 
 # Build the application
 build:
   pnpm exec next build
 
+# starts a local postgres instance via docker
+db-start:
+  ./start-database.sh
+
+# deletes the local postgres instance
+db-wipe:
+  docker rm -f first-strokes-postgres
+
+# generates the database schema
 db-generate:
-  drizzle-kit generate
+  pnpm exec drizzle-kit generate
 
+# applies the database schema
 db-migrate:
-  drizzle-kit migrate
+  pnpm exec drizzle-kit migrate
 
+# pushes the database schema to the local postgres instance
 db-push:
-  drizzle-kit push
+  pnpm exec drizzle-kit push
 
 db-studio:
-  drizzle-kit studio
+  pnpm exec drizzle-kit studio

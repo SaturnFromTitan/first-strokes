@@ -1,13 +1,34 @@
 "use client";
 
-import { Keyboard, LogOut, Settings } from "lucide-react";
+import { Play, LogOut, Settings, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { useAuth } from "~/lib/auth-context";
+import { deleteAccountAction } from "~/server/actions/account";
 
 export function HomeScreen() {
   const { signOut } = useAuth();
   const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    const confirmed = window.confirm(
+      "Are you sure? This will delete your account and all your data.",
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    const result = await deleteAccountAction();
+    setDeleting(false);
+
+    if (result.error) {
+      window.alert(result.error);
+      return;
+    }
+
+    signOut();
+  };
 
   return (
     <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-12 p-6">
@@ -25,7 +46,7 @@ export function HomeScreen() {
           onClick={() => router.push("/play")}
           className="group bg-primary text-primary-foreground flex w-52 flex-col items-center gap-3 rounded-3xl px-12 py-8 shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
         >
-          <Keyboard className="h-12 w-12 transition-transform group-hover:scale-110 group-hover:rotate-3" />
+          <Play className="h-12 w-12 transition-transform group-hover:scale-110 group-hover:rotate-3" />
           <span className="text-2xl font-bold">Play</span>
         </button>
 
@@ -34,15 +55,23 @@ export function HomeScreen() {
           className="group bg-secondary text-secondary-foreground flex w-52 flex-col items-center gap-3 rounded-3xl px-12 py-8 shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
         >
           <Settings className="h-12 w-12 transition-transform group-hover:rotate-90" />
-          <span className="text-2xl font-bold">Configure</span>
+          <span className="text-2xl font-bold">Configure Friends</span>
+        </button>
+
+        <button
+          onClick={() => void handleDeleteAccount()}
+          disabled={deleting}
+          className="group border-border bg-card text-card-foreground flex w-52 flex-col items-center gap-3 rounded-3xl border-2 px-12 py-8 shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95 disabled:opacity-50"
+        >
+          <Trash2 className="h-12 w-12 transition-transform group-hover:scale-110" />
+          <span className="text-2xl font-bold">
+            {deleting ? "Deleting…" : "Delete Account"}
+          </span>
         </button>
       </div>
 
       <button
-        onClick={() => {
-          signOut();
-          router.replace("/");
-        }}
+        onClick={signOut}
         className="border-border bg-card text-card-foreground flex items-center gap-2 rounded-2xl border-2 px-6 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95"
       >
         <LogOut className="h-5 w-5" />

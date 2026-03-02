@@ -1,31 +1,71 @@
 "use client";
 
+import { upload } from "@vercel/blob/client";
 import { ArrowLeft, Save, Upload } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { LoadingPage } from "~/components/loading-page";
 import { useAvatars } from "~/lib/avatar-context";
+import { useAuth } from "~/lib/auth-context";
+
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
+const SUPPORTED_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export function ConfigureScreen() {
-  const { avatars, updateAvatar, saveAvatars } = useAvatars();
+  const { user, isLocalhost } = useAuth();
+  const { avatars, isLoading, updateAvatar, setAvatarImage, saveAvatars } =
+    useAvatars();
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const handleImageUpload = (id: number, file: File) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const avatar = avatars.find((entry) => entry.id === id);
-      if (avatar) {
-        updateAvatar(id, avatar.name, reader.result as string);
-      }
-    };
-    reader.readAsDataURL(file);
+  if (isLoading) {
+    return <LoadingPage />;
+  }
+
+  const handleImageUpload = async (id: number, file: File) => {
+    if (!user) {
+      throw new Error("You must be signed in to upload files");
+    }
+    if (!SUPPORTED_FILE_TYPES.includes(file.type)) {
+      throw new Error("Unsupported file type");
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      throw new Error("Image must be smaller than 4MB");
+    }
+
+    const avatar = avatars.find((entry) => entry.id === id);
+    if (!avatar) {
+      return;
+    }
+
+    if (isLocalhost) {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      updateAvatar(id, avatar.name, dataUrl);
+      await setAvatarImage(id, dataUrl);
+      return;
+    }
+
+    const extension = file.type.split("/")[1] ?? "jpg";
+    const pathname = `${user.id}/${crypto.randomUUID()}.${extension}`;
+    const uploadedBlob = await upload(pathname, file, {
+      access: "public",
+      handleUploadUrl: "/api/avatar/upload",
+    });
+
+    updateAvatar(id, avatar.name, uploadedBlob.url);
+    await setAvatarImage(id, uploadedBlob.url);
   };
 
-  const handleSave = () => {
-    saveAvatars();
+  const handleSave = async () => {
+    await saveAvatars();
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -73,7 +113,7 @@ export function ConfigureScreen() {
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) {
-                    handleImageUpload(avatar.id, file);
+                    void handleImageUpload(avatar.id, file);
                   }
                 }}
               />
@@ -100,7 +140,7 @@ export function ConfigureScreen() {
           Back
         </button>
         <button
-          onClick={handleSave}
+          onClick={() => void handleSave()}
           className={`flex items-center gap-3 rounded-2xl px-10 py-4 text-lg font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${
             saved
               ? "bg-accent text-accent-foreground"

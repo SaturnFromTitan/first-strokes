@@ -11,7 +11,7 @@ import { useRequireAuth } from "~/hooks/use-require-auth";
 
 export default function PlayAvatarRoute() {
   const { user, isLoading } = useRequireAuth();
-  const { avatars } = useAvatars();
+  const { avatars, isLoading: isAvatarsLoading } = useAvatars();
   const router = useRouter();
   const params = useParams();
   const [completed, setCompleted] = useState(false);
@@ -19,7 +19,7 @@ export default function PlayAvatarRoute() {
   const avatarId = Number(params.id);
   const avatar = avatars.find((entry) => entry.id === avatarId);
 
-  if (isLoading || !user) {
+  if (isLoading || isAvatarsLoading || !user) {
     return <LoadingPage />;
   }
 

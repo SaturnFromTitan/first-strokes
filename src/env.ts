@@ -7,7 +7,35 @@ export const env = createEnv({
    * isn't built with invalid env vars.
    */
   server: {
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.url(),
+    AUTH_SECRET: z.string().min(32),
+    AUTH_GOOGLE_ID: z
+      .union([z.string().min(1), z.literal('dummy')])
+      .refine(
+        (v) =>
+          process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
+        { message: 'AUTH_GOOGLE_ID must be set and not "dummy" in production' },
+      ),
+    AUTH_GOOGLE_SECRET: z
+      .union([z.string().min(1), z.literal('dummy')])
+      .refine(
+        (v) =>
+          process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
+        {
+          message:
+            'AUTH_GOOGLE_SECRET must be set and not "dummy" in production',
+        },
+      ),
+    BLOB_READ_WRITE_TOKEN: z
+      .union([z.string().min(1), z.literal('dummy')])
+      .refine(
+        (v) =>
+          process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
+        {
+          message:
+            'BLOB_READ_WRITE_TOKEN must be set and not "dummy" in production',
+        },
+      ),
     NODE_ENV: z
       .enum(['development', 'test', 'production'])
       .default('development'),
@@ -28,6 +56,10 @@ export const env = createEnv({
    */
   runtimeEnv: {
     DATABASE_URL: process.env.DATABASE_URL,
+    AUTH_SECRET: process.env.AUTH_SECRET,
+    AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
+    AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     NODE_ENV: process.env.NODE_ENV,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
   },

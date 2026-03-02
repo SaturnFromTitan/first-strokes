@@ -1,7 +1,13 @@
-// Example model schema from the Drizzle docs
-// https://orm.drizzle.team/docs/sql-schema-declaration
-
-import { index, pgTableCreator } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import {
+  index,
+  integer,
+  pgTableCreator,
+  primaryKey,
+  text,
+  timestamp,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 /**
  * This is an example of how to use the multi-project schema feature of Drizzle ORM. Use the same
@@ -11,16 +17,89 @@ import { index, pgTableCreator } from 'drizzle-orm/pg-core';
  */
 export const createTable = pgTableCreator((name) => `first-strokes_${name}`);
 
-export const posts = createTable(
-  'post',
-  (d) => ({
-    id: d.integer().primaryKey().generatedByDefaultAsIdentity(),
-    name: d.varchar({ length: 256 }),
-    createdAt: d
-      .timestamp({ withTimezone: true })
-      .$defaultFn(() => /* @__PURE__ */ new Date())
-      .notNull(),
-    updatedAt: d.timestamp({ withTimezone: true }).$onUpdate(() => new Date()),
-  }),
-  (t) => [index('name_idx').on(t.name)],
+export const users = createTable('user', {
+  id: text()
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text(),
+  email: text().unique(),
+  emailVerified: timestamp({ mode: 'date', withTimezone: true }),
+  image: text(),
+});
+
+export const accounts = createTable(
+  'account',
+  {
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: text().$type<'oauth' | 'oidc' | 'email'>().notNull(),
+    provider: text().notNull(),
+    providerAccountId: text().notNull(),
+    refresh_token: text(),
+    access_token: text(),
+    expires_at: integer(),
+    token_type: text(),
+    scope: text(),
+    id_token: text(),
+    session_state: text(),
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })],
 );
+
+export const sessions = createTable(
+  'session',
+  {
+    sessionToken: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expires: timestamp({ mode: 'date', withTimezone: true }).notNull(),
+  },
+  (t) => [index('session_user_id_idx').on(t.userId)],
+);
+
+export const verificationTokens = createTable(
+  'verification_token',
+  {
+    identifier: text().notNull(),
+    token: text().notNull(),
+    expires: timestamp({ mode: 'date', withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+);
+
+export const avatars = createTable(
+  'avatar',
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: varchar({ length: 255 }).notNull(),
+    imageUrl: text().notNull(),
+    order: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: timestamp({ withTimezone: true })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`)
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index('avatar_user_id_idx').on(t.userId),
+    index('avatar_user_order_idx').on(t.userId, t.order),
+  ],
+);
+
+export const usersRelations = relations(users, ({ many }) => ({
+  avatars: many(avatars),
+}));
+
+export const avatarsRelations = relations(avatars, ({ one }) => ({
+  user: one(users, {
+    fields: [avatars.userId],
+    references: [users.id],
+  }),
+}));

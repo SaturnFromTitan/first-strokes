@@ -8,38 +8,54 @@ import {
   type ReactNode,
 } from "react";
 
+import { useAuth } from "~/lib/auth-context";
+import {
+  getAvatarsAction,
+  saveAvatarsAction,
+  setAvatarImageAction,
+} from "~/server/actions/avatar";
+
 export interface Avatar {
   id: number;
   name: string;
   image: string;
 }
 
-const DEFAULT_AVATARS: Avatar[] = [
-  { id: 1, name: "avatar1", image: "/assets/images/avatars/avatar1.jpg" },
-  { id: 2, name: "avatar2", image: "/assets/images/avatars/avatar2.jpg" },
-  { id: 3, name: "avatar3", image: "/assets/images/avatars/avatar3.jpg" },
-  { id: 4, name: "avatar4", image: "/assets/images/avatars/avatar4.jpg" },
-  { id: 5, name: "avatar5", image: "/assets/images/avatars/avatar5.jpg" },
-  { id: 6, name: "avatar6", image: "/assets/images/avatars/avatar6.jpg" },
-];
-
 interface AvatarContextType {
   avatars: Avatar[];
+  isLoading: boolean;
   updateAvatar: (id: number, name: string, image: string) => void;
-  saveAvatars: () => void;
+  setAvatarImage: (id: number, imageUrl: string) => Promise<void>;
+  saveAvatars: () => Promise<void>;
 }
 
 const AvatarContext = createContext<AvatarContextType | undefined>(undefined);
 
 export function AvatarProvider({ children }: { children: ReactNode }) {
-  const [avatars, setAvatars] = useState<Avatar[]>(DEFAULT_AVATARS);
+  const { user, isLoading: authLoading } = useAuth();
+  const [avatars, setAvatars] = useState<Avatar[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("first-strokes-avatars");
-    if (stored) {
-      setAvatars(JSON.parse(stored) as Avatar[]);
-    }
-  }, []);
+    const loadAvatars = async () => {
+      if (authLoading || !user) {
+        setAvatars([]);
+        setIsLoading(authLoading);
+        return;
+      }
+
+      try {
+        const fetchedAvatars = await getAvatarsAction();
+        setAvatars(fetchedAvatars);
+      } catch {
+        setAvatars([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    void loadAvatars();
+  }, [user, authLoading]);
 
   const updateAvatar = (id: number, name: string, image: string) => {
     setAvatars((prev) =>
@@ -49,12 +65,25 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const saveAvatars = () => {
-    localStorage.setItem("first-strokes-avatars", JSON.stringify(avatars));
+  const setAvatarImage = async (id: number, imageUrl: string) => {
+    await setAvatarImageAction(id, imageUrl);
+  };
+
+  const saveAvatars = async () => {
+    await saveAvatarsAction(
+      avatars.map((avatar, index) => ({
+        id: avatar.id,
+        name: avatar.name,
+        image: avatar.image,
+        order: index,
+      })),
+    );
   };
 
   return (
-    <AvatarContext.Provider value={{ avatars, updateAvatar, saveAvatars }}>
+    <AvatarContext.Provider
+      value={{ avatars, isLoading, updateAvatar, setAvatarImage, saveAvatars }}
+    >
       {children}
     </AvatarContext.Provider>
   );
