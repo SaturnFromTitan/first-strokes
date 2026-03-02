@@ -79,7 +79,10 @@ export async function saveAvatarsAction(avatarUpdates: AvatarUpdateInput[]) {
   });
 }
 
-export async function setAvatarImageAction(avatarId: number, imageUrl: string) {
+export async function saveAvatarImageAction(
+  avatarId: number,
+  imageUrl: string,
+) {
   const userId = await requireUserId();
 
   await db

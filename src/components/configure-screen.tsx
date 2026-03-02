@@ -21,8 +21,13 @@ function proxyUrl(avatarId: number): string {
 
 export function ConfigureScreen() {
   const { user, isAuthDisabled } = useAuth();
-  const { avatars, isLoading, updateAvatar, setAvatarImage, saveAvatars } =
-    useAvatars();
+  const {
+    avatars,
+    isLoading,
+    updateAvatarState,
+    saveAvatarImage,
+    saveAvatars,
+  } = useAvatars();
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -56,8 +61,8 @@ export function ConfigureScreen() {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      await setAvatarImage(id, dataUrl);
-      updateAvatar(id, avatar.name, proxyUrl(id));
+      await saveAvatarImage(id, dataUrl);
+      updateAvatarState(id, avatar.name, proxyUrl(id));
       return;
     }
 
@@ -71,8 +76,8 @@ export function ConfigureScreen() {
       handleUploadUrl: "/api/avatar/upload-token",
     });
 
-    await setAvatarImage(id, uploadedBlob.url);
-    updateAvatar(id, avatar.name, proxyUrl(id));
+    await saveAvatarImage(id, uploadedBlob.url);
+    updateAvatarState(id, avatar.name, proxyUrl(id));
   };
 
   const handleSave = async () => {
@@ -133,7 +138,7 @@ export function ConfigureScreen() {
               type="text"
               value={avatar.name}
               onChange={(event) =>
-                updateAvatar(avatar.id, event.target.value, avatar.image)
+                updateAvatarState(avatar.id, event.target.value, avatar.image)
               }
               className="border-border bg-background text-foreground focus:border-primary w-full rounded-xl border-2 px-4 py-3 text-center text-lg font-semibold transition-colors outline-none"
               placeholder="Enter name..."

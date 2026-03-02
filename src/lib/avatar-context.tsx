@@ -12,7 +12,7 @@ import { useAuth } from "~/lib/auth-context";
 import {
   getAvatarsAction,
   saveAvatarsAction,
-  setAvatarImageAction,
+  saveAvatarImageAction,
 } from "~/server/actions/avatar";
 
 export interface Avatar {
@@ -24,8 +24,8 @@ export interface Avatar {
 interface AvatarContextType {
   avatars: Avatar[];
   isLoading: boolean;
-  updateAvatar: (id: number, name: string, image: string) => void;
-  setAvatarImage: (id: number, imageUrl: string) => Promise<void>;
+  updateAvatarState: (id: number, name: string, image: string) => void;
+  saveAvatarImage: (id: number, imageUrl: string) => Promise<void>;
   saveAvatars: () => Promise<void>;
 }
 
@@ -57,7 +57,7 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     void loadAvatars();
   }, [user, authLoading]);
 
-  const updateAvatar = (id: number, name: string, image: string) => {
+  const updateAvatarState = (id: number, name: string, image: string) => {
     setAvatars((prev) =>
       prev.map((avatar) =>
         avatar.id === id ? { ...avatar, name, image } : avatar,
@@ -65,8 +65,8 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const setAvatarImage = async (id: number, imageUrl: string) => {
-    await setAvatarImageAction(id, imageUrl);
+  const saveAvatarImage = async (id: number, imageUrl: string) => {
+    await saveAvatarImageAction(id, imageUrl);
   };
 
   const saveAvatars = async () => {
@@ -82,7 +82,13 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
 
   return (
     <AvatarContext.Provider
-      value={{ avatars, isLoading, updateAvatar, setAvatarImage, saveAvatars }}
+      value={{
+        avatars,
+        isLoading,
+        updateAvatarState,
+        saveAvatarImage,
+        saveAvatars,
+      }}
     >
       {children}
     </AvatarContext.Provider>
