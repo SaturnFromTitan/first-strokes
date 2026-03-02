@@ -31,9 +31,6 @@ export function ConfigureScreen() {
   const router = useRouter();
   const [isNameDirty, setIsNameDirty] = useState(false);
   const [isSavingNames, setIsSavingNames] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
-    "idle",
-  );
   const savePromiseRef = useRef<Promise<void> | null>(null);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -95,14 +92,11 @@ export function ConfigureScreen() {
 
     const savePromise = (async () => {
       setIsSavingNames(true);
-      setSaveStatus("idle");
       try {
         await saveAvatars();
         setIsNameDirty(false);
-        setSaveStatus("saved");
       } catch (error) {
         console.error("Failed to save avatar names", error);
-        setSaveStatus("error");
         throw error;
       } finally {
         setIsSavingNames(false);
@@ -192,7 +186,6 @@ export function ConfigureScreen() {
               onChange={(event) => {
                 updateAvatarState(avatar.id, event.target.value, avatar.image);
                 setIsNameDirty(true);
-                setSaveStatus("idle");
               }}
               onBlur={() => {
                 void persistNamesIfDirty();
