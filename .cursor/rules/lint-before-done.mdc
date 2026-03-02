@@ -1,5 +1,5 @@
 ---
-description: Run just lint when done and fix any issues
+description: Run linters when done and fix any issues
 alwaysApply: true
 ---
 
@@ -7,8 +7,8 @@ alwaysApply: true
 
 When you think you're done with a task:
 
-1. Run `just lint` in the project root.
+1. Run `eslint` and `prettier` in the project root.
 2. If the command fails or reports issues, fix them (e.g. ESLint/Prettier errors, trailing whitespace).
-3. Re-run `just lint` until it passes.
+3. Re-run these linters until they pass.
 
-Do not consider the task complete until `just lint` succeeds.
+Do not consider the task complete until `eslint` and `prettier` succeed.
