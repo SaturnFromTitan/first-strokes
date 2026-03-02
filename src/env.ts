@@ -9,36 +9,9 @@ export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
     AUTH_SECRET: z.string().min(32),
-    AUTH_GOOGLE_ID: z
-      .string()
-      .min(1)
-      .refine(
-        (v) =>
-          process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
-        { message: 'AUTH_GOOGLE_ID must be set and not "dummy" in production' },
-      ),
-    AUTH_GOOGLE_SECRET: z
-      .string()
-      .min(1)
-      .refine(
-        (v) =>
-          process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
-        {
-          message:
-            'AUTH_GOOGLE_SECRET must be set and not "dummy" in production',
-        },
-      ),
-    BLOB_READ_WRITE_TOKEN: z
-      .string()
-      .min(1)
-      .refine(
-        (v) =>
-          process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
-        {
-          message:
-            'BLOB_READ_WRITE_TOKEN must be set and not "dummy" in production',
-        },
-      ),
+    AUTH_GOOGLE_ID: z.string().min(1),
+    AUTH_GOOGLE_SECRET: z.string().min(1),
+    BLOB_READ_WRITE_TOKEN: z.string().min(1),
     NODE_ENV: z
       .enum(['development', 'test', 'production'])
       .default('development'),
