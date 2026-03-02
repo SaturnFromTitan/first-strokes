@@ -92,16 +92,96 @@ export default function PrivacyPolicyPage() {
         <p>We use the following third-party services:</p>
         <ul>
           <li>
-            <strong>Google OAuth</strong> — for authentication. Google&apos;s
-            privacy policy applies to the sign-in process.
+            <strong>
+              <a
+                href="https://www.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                Google
+              </a>{" "}
+              OAuth
+            </strong>{" "}
+            — for authentication.{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Google&apos;s privacy policy
+            </a>{" "}
+            applies to the sign-in process.
           </li>
           <li>
-            <strong>Google Fonts</strong> — for loading the Fredoka typeface.
-            When the app loads, your browser may send standard request data
-            (such as your IP address) to Google&apos;s servers.
+            <strong>
+              <a
+                href="https://fonts.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                Google Fonts
+              </a>
+            </strong>{" "}
+            — for loading the Fredoka typeface. When the app loads, your browser
+            may send standard request data (such as your IP address) to
+            Google&apos;s servers. See{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Google&apos;s privacy policy
+            </a>
+            .
           </li>
           <li>
-            <strong>Vercel</strong> — for hosting and data storage.
+            <strong>
+              <a
+                href="https://vercel.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                Vercel
+              </a>
+            </strong>{" "}
+            — for hosting.{" "}
+            <a
+              href="https://vercel.com/legal/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Privacy policy
+            </a>
+            .
+          </li>
+          <li>
+            <strong>
+              <a
+                href="https://neon.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                Neon
+              </a>
+            </strong>{" "}
+            — for the Postgres database (provisioned via the Vercel
+            marketplace). Your account and avatar data are stored here.{" "}
+            <a
+              href="https://www.neon.tech/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Privacy policy
+            </a>
+            .
           </li>
         </ul>
       </section>
