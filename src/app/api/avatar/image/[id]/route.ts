@@ -2,7 +2,7 @@ import { get } from '@vercel/blob';
 import { and, eq } from 'drizzle-orm';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { isDevMode } from '~/lib/dev-mode';
+import { isAuthDisabled } from '~/lib/dev-mode';
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { avatars } from '~/server/db/schema';
@@ -34,7 +34,7 @@ export async function GET(
 
   const { imageUrl } = avatar;
 
-  if (isDevMode()) {
+  if (isAuthDisabled()) {
     if (imageUrl.startsWith('data:')) {
       const [meta, base64] = imageUrl.split(',');
       const contentType =

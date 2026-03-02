@@ -2,7 +2,7 @@ import type { Session } from 'next-auth';
 
 import { auth } from '~/auth';
 import { DEV_USER_ID } from '~/lib/constants';
-import { isDevMode } from '~/lib/dev-mode';
+import { isAuthDisabled } from '~/lib/dev-mode';
 
 const DUMMY_SESSION: Session = {
   user: {
@@ -19,7 +19,7 @@ const DUMMY_SESSION: Session = {
  * without calling NextAuth; otherwise delegates to auth().
  */
 export async function getAuthSession(): Promise<Session | null> {
-  if (isDevMode()) {
+  if (isAuthDisabled()) {
     return DUMMY_SESSION;
   }
 

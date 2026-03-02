@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { isDevMode } from './src/lib/dev-mode';
+import { isAuthDisabled } from './src/lib/dev-mode';
 import { auth } from './src/auth';
 
 /** Paths that do not require authentication. All other paths are protected. */
@@ -19,7 +19,7 @@ export default auth((request) => {
     return NextResponse.next();
   }
 
-  if (isDevMode()) {
+  if (isAuthDisabled()) {
     return NextResponse.next();
   }
 

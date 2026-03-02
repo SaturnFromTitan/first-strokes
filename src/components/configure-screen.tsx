@@ -20,7 +20,7 @@ function proxyUrl(avatarId: number): string {
 }
 
 export function ConfigureScreen() {
-  const { user, isDevMode } = useAuth();
+  const { user, isAuthDisabled } = useAuth();
   const { avatars, isLoading, updateAvatar, setAvatarImage, saveAvatars } =
     useAvatars();
   const router = useRouter();
@@ -49,7 +49,7 @@ export function ConfigureScreen() {
     }
 
     // In dev mode there is no real Blob store; store the image as a data URL in DB.
-    if (isDevMode) {
+    if (isAuthDisabled) {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result as string);

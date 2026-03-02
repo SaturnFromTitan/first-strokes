@@ -8,7 +8,7 @@ import {
 } from "next-auth/react";
 
 import { DEV_USER_ID } from "~/lib/constants";
-import { isDevMode } from "~/lib/dev-mode";
+import { isAuthDisabled } from "~/lib/dev-mode";
 
 interface User {
   id: string;
@@ -22,7 +22,7 @@ interface AuthContextType {
   isLoading: boolean;
   signInWithGoogle: () => void;
   signOut: () => void;
-  isDevMode: boolean;
+  isAuthDisabled: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,31 +52,31 @@ function sessionToUser(session: {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
-  const devMode = isDevMode();
+  const isDevMode = isAuthDisabled();
 
-  const user: User | null = devMode
+  const user: User | null = isDevMode
     ? DEV_USER
     : session?.user
       ? sessionToUser(session)
       : null;
 
-  const isLoading = devMode ? false : status === "loading";
+  const isLoading = isDevMode ? false : status === "loading";
 
   const signInWithGoogle = useCallback(() => {
-    if (devMode) {
+    if (isDevMode) {
       window.location.href = "/home";
       return;
     }
     void nextAuthSignIn("google", { callbackUrl: "/home" });
-  }, [devMode]);
+  }, [isDevMode]);
 
   const signOut = useCallback(() => {
-    if (devMode) {
+    if (isDevMode) {
       window.location.href = "/";
       return;
     }
     void nextAuthSignOut({ callbackUrl: "/" });
-  }, [devMode]);
+  }, [isDevMode]);
 
   return (
     <AuthContext.Provider
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         signInWithGoogle,
         signOut,
-        isDevMode: devMode,
+        isAuthDisabled: isDevMode,
       }}
     >
       {children}

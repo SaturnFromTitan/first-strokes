@@ -3,7 +3,7 @@
 import { del, list } from '@vercel/blob';
 import { eq } from 'drizzle-orm';
 
-import { isDevMode } from '~/lib/dev-mode';
+import { isAuthDisabled } from '~/lib/dev-mode';
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
@@ -18,7 +18,7 @@ export async function deleteAccountAction(): Promise<{ error?: string }> {
     return { error: 'Unauthorized' };
   }
 
-  if (!isDevMode()) {
+  if (!isAuthDisabled()) {
     try {
       let cursor: string | undefined;
       do {

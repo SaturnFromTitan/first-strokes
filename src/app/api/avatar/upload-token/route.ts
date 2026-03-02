@@ -1,7 +1,7 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
 
-import { isDevMode } from '~/lib/dev-mode';
+import { isAuthDisabled } from '~/lib/dev-mode';
 import {
   ALLOWED_CONTENT_TYPES,
   MAX_FILE_SIZE_BYTES,
@@ -9,7 +9,7 @@ import {
 import { getAuthSession } from '~/server/auth-session';
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (isDevMode()) {
+  if (isAuthDisabled()) {
     return NextResponse.json(
       { error: 'Use data URL upload in dev mode' },
       { status: 400 },
