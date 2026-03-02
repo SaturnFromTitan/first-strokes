@@ -30,8 +30,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        const pathUserId = pathname.split('/')[0];
-        if (pathUserId !== userId) {
+        if (!pathname.startsWith(`${userId}/`)) {
           throw new Error('Pathname userId does not match authenticated user');
         }
 

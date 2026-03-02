@@ -8,9 +8,8 @@ import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
+import { DEV_USER_ID } from '../src/lib/constants';
 import { users } from '../src/server/db/schema';
-
-const DEV_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 async function main() {
   const url = process.env.DATABASE_URL;

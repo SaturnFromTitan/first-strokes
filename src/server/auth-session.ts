@@ -1,9 +1,8 @@
 import type { Session } from 'next-auth';
 
 import { auth } from '~/auth';
+import { DEV_USER_ID } from '~/lib/constants';
 import { isDevMode } from '~/lib/dev-mode';
-
-export const DEV_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 const DUMMY_SESSION: Session = {
   user: {

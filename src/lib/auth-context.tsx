@@ -7,6 +7,7 @@ import {
   useSession,
 } from "next-auth/react";
 
+import { DEV_USER_ID } from "~/lib/constants";
 import { isDevMode } from "~/lib/dev-mode";
 
 interface User {
@@ -27,7 +28,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const DEV_USER: User = {
-  id: "00000000-0000-0000-0000-000000000000",
+  id: DEV_USER_ID,
   name: "Dev User",
   email: "dev@localhost",
   avatar: "",

@@ -50,7 +50,7 @@ export const env = createEnv({
    * `NEXT_PUBLIC_`.
    */
   client: {
-    NEXT_PUBLIC_DEV_MODE: z.enum(['true', 'false']).default('false'),
+    NEXT_PUBLIC_DANGEROUSLY_SKIP_AUTH: z.stringbool().default(false),
   },
 
   /**
@@ -64,7 +64,8 @@ export const env = createEnv({
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     NODE_ENV: process.env.NODE_ENV,
-    NEXT_PUBLIC_DEV_MODE: process.env.NEXT_PUBLIC_DEV_MODE,
+    NEXT_PUBLIC_DANGEROUSLY_SKIP_AUTH:
+      process.env.NEXT_PUBLIC_DANGEROUSLY_SKIP_AUTH,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially
