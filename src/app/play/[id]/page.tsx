@@ -46,11 +46,5 @@ export default function PlayAvatarRoute() {
     );
   }
 
-  return (
-    <LetterGame
-      avatar={avatar}
-      onComplete={() => setCompleted(true)}
-      onHome={() => router.push("/play")}
-    />
-  );
+  return <LetterGame avatar={avatar} onComplete={() => setCompleted(true)} />;
 }

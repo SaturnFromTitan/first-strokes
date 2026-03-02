@@ -1,6 +1,5 @@
 "use client";
 
-import { Home } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
@@ -9,10 +8,9 @@ import type { Avatar } from "~/lib/avatar-context";
 interface LetterGameProps {
   avatar: Avatar;
   onComplete: () => void;
-  onHome: () => void;
 }
 
-export function LetterGame({ avatar, onComplete, onHome }: LetterGameProps) {
+export function LetterGame({ avatar, onComplete }: LetterGameProps) {
   const letters = avatar.name.toUpperCase().split("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [completedLetters, setCompletedLetters] = useState<boolean[]>(
@@ -69,17 +67,7 @@ export function LetterGame({ avatar, onComplete, onHome }: LetterGameProps) {
   }, [isRumbling]);
 
   return (
-    <main className="bg-background flex min-h-screen flex-col items-center gap-10 p-6">
-      <div className="flex w-full max-w-3xl items-center">
-        <button
-          onClick={onHome}
-          className="border-border bg-card text-card-foreground flex items-center gap-2 rounded-2xl border-2 px-5 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95"
-        >
-          <Home className="h-5 w-5" />
-          Home
-        </button>
-      </div>
-
+    <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-10 p-6 select-none">
       <div
         className={`flex flex-col items-center justify-center gap-10 ${isRumbling ? "animate-rumble" : ""}`}
       >
