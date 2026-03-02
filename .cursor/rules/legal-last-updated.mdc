@@ -1,0 +1,14 @@
+---
+description: Keep legal pages' lastUpdated metadata in sync with content changes
+alwaysApply: true
+---
+
+# Legal Pages lastUpdated Metadata
+
+When modifying the privacy policy or terms of service content:
+
+1. **Update the `lastUpdated` value** in the corresponding privacy policy and/or terms of service page/component to reflect the change date.
+2. **Use ISO date format** (e.g. `2026-03-02`) for `lastUpdated` values, matching the existing convention in the file.
+3. **Scan for duplicated metadata** (e.g. shared layouts, shells, or config objects) and ensure all relevant `lastUpdated` values stay consistent.
+
+Do not ship changes to legal copy with an outdated `lastUpdated` value.
