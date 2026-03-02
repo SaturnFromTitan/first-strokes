@@ -1,10 +1,9 @@
 import type { Session } from 'next-auth';
 
 import { auth } from '~/auth';
-import { isLocalhostFromRequest } from '~/lib/localhost';
-import { isLocalhostFromHeaders } from '~/server/localhost';
+import { isDevMode } from '~/lib/dev-mode';
 
-export const DEV_USER_ID = 'dev-user-id';
+export const DEV_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 const DUMMY_SESSION: Session = {
   user: {
@@ -17,18 +16,11 @@ const DUMMY_SESSION: Session = {
 };
 
 /**
- * Returns the current session. On localhost returns a fixed dummy session
+ * Returns the current session. In dev mode returns a fixed dummy session
  * without calling NextAuth; otherwise delegates to auth().
- * Pass the request in route handlers when available; in server actions omit it.
  */
-export async function getAuthSession(
-  request?: Request,
-): Promise<Session | null> {
-  const isLocalhost = request
-    ? isLocalhostFromRequest(request)
-    : await isLocalhostFromHeaders();
-
-  if (isLocalhost) {
+export async function getAuthSession(): Promise<Session | null> {
+  if (isDevMode()) {
     return DUMMY_SESSION;
   }
 

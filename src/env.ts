@@ -10,14 +10,16 @@ export const env = createEnv({
     DATABASE_URL: z.url(),
     AUTH_SECRET: z.string().min(32),
     AUTH_GOOGLE_ID: z
-      .union([z.string().min(1), z.literal('dummy')])
+      .string()
+      .min(1)
       .refine(
         (v) =>
           process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
         { message: 'AUTH_GOOGLE_ID must be set and not "dummy" in production' },
       ),
     AUTH_GOOGLE_SECRET: z
-      .union([z.string().min(1), z.literal('dummy')])
+      .string()
+      .min(1)
       .refine(
         (v) =>
           process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
@@ -27,7 +29,8 @@ export const env = createEnv({
         },
       ),
     BLOB_READ_WRITE_TOKEN: z
-      .union([z.string().min(1), z.literal('dummy')])
+      .string()
+      .min(1)
       .refine(
         (v) =>
           process.env.NODE_ENV !== 'production' || (v != null && v !== 'dummy'),
@@ -47,7 +50,7 @@ export const env = createEnv({
    * `NEXT_PUBLIC_`.
    */
   client: {
-    // NEXT_PUBLIC_CLIENTVAR: z.string(),
+    NEXT_PUBLIC_DEV_MODE: z.enum(['true', 'false']).default('false'),
   },
 
   /**
@@ -61,7 +64,7 @@ export const env = createEnv({
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     NODE_ENV: process.env.NODE_ENV,
-    // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
+    NEXT_PUBLIC_DEV_MODE: process.env.NEXT_PUBLIC_DEV_MODE,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

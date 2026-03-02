@@ -10,7 +10,7 @@ import postgres from 'postgres';
 
 import { users } from '../src/server/db/schema';
 
-const DEV_USER_ID = 'dev-user-id';
+const DEV_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 async function main() {
   const url = process.env.DATABASE_URL;

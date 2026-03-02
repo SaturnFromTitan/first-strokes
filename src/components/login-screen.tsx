@@ -29,7 +29,7 @@ function GoogleIcon() {
 }
 
 export function LoginScreen() {
-  const { signInWithGoogle, isLocalhost } = useAuth();
+  const { signInWithGoogle, isDevMode } = useAuth();
 
   return (
     <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-6 p-6">
@@ -68,7 +68,7 @@ export function LoginScreen() {
         onClick={signInWithGoogle}
         className="border-border bg-card text-card-foreground mt-2 flex items-center gap-3 rounded-2xl border-2 px-8 py-4 text-lg font-semibold shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
       >
-        {isLocalhost ? (
+        {isDevMode ? (
           <>
             <KeyRound />
             Sign in (dev)

@@ -10,11 +10,17 @@ import { LoadingPage } from "~/components/loading-page";
 import { useAvatars } from "~/lib/avatar-context";
 import { useAuth } from "~/lib/auth-context";
 
-const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
-const SUPPORTED_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+import {
+  ALLOWED_CONTENT_TYPES,
+  MAX_FILE_SIZE_BYTES,
+} from "~/lib/upload-constants";
+
+function proxyUrl(avatarId: number): string {
+  return `/api/avatar/image/${avatarId}?t=${Date.now()}`;
+}
 
 export function ConfigureScreen() {
-  const { user, isLocalhost } = useAuth();
+  const { user, isDevMode } = useAuth();
   const { avatars, isLoading, updateAvatar, setAvatarImage, saveAvatars } =
     useAvatars();
   const router = useRouter();
@@ -29,7 +35,7 @@ export function ConfigureScreen() {
     if (!user) {
       throw new Error("You must be signed in to upload files");
     }
-    if (!SUPPORTED_FILE_TYPES.includes(file.type)) {
+    if (!ALLOWED_CONTENT_TYPES.includes(file.type)) {
       throw new Error("Unsupported file type");
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
@@ -38,30 +44,35 @@ export function ConfigureScreen() {
 
     const avatar = avatars.find((entry) => entry.id === id);
     if (!avatar) {
+      console.error(`Avatar with id ${id} not found in local state`);
       return;
     }
 
-    if (isLocalhost) {
+    // In dev mode there is no real Blob store; store the image as a data URL in DB.
+    if (isDevMode) {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result as string);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      updateAvatar(id, avatar.name, dataUrl);
       await setAvatarImage(id, dataUrl);
+      updateAvatar(id, avatar.name, proxyUrl(id));
       return;
     }
 
-    const extension = file.type.split("/")[1] ?? "jpg";
+    const extension = file.type.split("/")[1];
+    if (!extension) {
+      throw new Error("Could not determine file extension from MIME type");
+    }
     const pathname = `${user.id}/${crypto.randomUUID()}.${extension}`;
     const uploadedBlob = await upload(pathname, file, {
-      access: "public",
-      handleUploadUrl: "/api/avatar/upload",
+      access: "private",
+      handleUploadUrl: "/api/avatar/upload-token",
     });
 
-    updateAvatar(id, avatar.name, uploadedBlob.url);
     await setAvatarImage(id, uploadedBlob.url);
+    updateAvatar(id, avatar.name, proxyUrl(id));
   };
 
   const handleSave = async () => {

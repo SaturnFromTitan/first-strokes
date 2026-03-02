@@ -58,7 +58,7 @@ export async function getAvatarsAction(): Promise<AvatarItem[]> {
   return userAvatars.map((avatar) => ({
     id: avatar.id,
     name: avatar.name,
-    image: avatar.imageUrl,
+    image: `/api/avatar/image/${avatar.id}`,
   }));
 }
 

@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, type ReactNode } from "react";
 import {
   signIn as nextAuthSignIn,
   signOut as nextAuthSignOut,
   useSession,
 } from "next-auth/react";
+
+import { isDevMode } from "~/lib/dev-mode";
 
 interface User {
   id: string;
@@ -26,10 +21,17 @@ interface AuthContextType {
   isLoading: boolean;
   signInWithGoogle: () => void;
   signOut: () => void;
-  isLocalhost: boolean;
+  isDevMode: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const DEV_USER: User = {
+  id: "00000000-0000-0000-0000-000000000000",
+  name: "Dev User",
+  email: "dev@localhost",
+  avatar: "",
+};
 
 function sessionToUser(session: {
   user: {
@@ -49,74 +51,31 @@ function sessionToUser(session: {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
-  const [devUser, setDevUser] = useState<User | null>(null);
-  const [devLoading, setDevLoading] = useState(true);
+  const devMode = isDevMode();
 
-  const isLocalhost =
-    typeof window !== "undefined" && window.location.hostname === "localhost";
-
-  useEffect(() => {
-    if (!isLocalhost) return;
-    let cancelled = false;
-    setDevLoading(true);
-    fetch("/api/auth/me", { credentials: "include" })
-      .then((res) => res.json())
-      .then(
-        (data: {
-          user: {
-            id: string;
-            name?: string;
-            email?: string;
-            image?: string | null;
-          } | null;
-        }) => {
-          if (!cancelled)
-            setDevUser(
-              data.user
-                ? {
-                    id: data.user.id,
-                    name: data.user.name ?? "Player",
-                    email: data.user.email ?? "",
-                    avatar: data.user.image ?? "",
-                  }
-                : null,
-            );
-        },
-      )
-      .catch(() => {
-        if (!cancelled) setDevUser(null);
-      })
-      .finally(() => {
-        if (!cancelled) setDevLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isLocalhost]);
-
-  const user: User | null = isLocalhost
-    ? devUser
+  const user: User | null = devMode
+    ? DEV_USER
     : session?.user
       ? sessionToUser(session)
       : null;
 
-  const isLoading = isLocalhost ? devLoading : status === "loading";
+  const isLoading = devMode ? false : status === "loading";
 
   const signInWithGoogle = useCallback(() => {
-    if (isLocalhost) {
+    if (devMode) {
       window.location.href = "/home";
       return;
     }
     void nextAuthSignIn("google", { callbackUrl: "/home" });
-  }, [isLocalhost]);
+  }, [devMode]);
 
   const signOut = useCallback(() => {
-    if (isLocalhost) {
+    if (devMode) {
       window.location.href = "/";
       return;
     }
     void nextAuthSignOut({ callbackUrl: "/" });
-  }, [isLocalhost]);
+  }, [devMode]);
 
   return (
     <AuthContext.Provider
@@ -125,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         signInWithGoogle,
         signOut,
-        isLocalhost: isLocalhost ?? false,
+        isDevMode: devMode,
       }}
     >
       {children}

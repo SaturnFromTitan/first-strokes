@@ -8,20 +8,20 @@ import { LoadingPage } from "~/components/loading-page";
 import { useAuth } from "~/lib/auth-context";
 
 export default function HomePage() {
-  const { user, isLoading, isLocalhost } = useAuth();
+  const { user, isLoading, isDevMode } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && user && !isLocalhost) {
+    if (!isLoading && user && !isDevMode) {
       router.replace("/home");
     }
-  }, [user, isLoading, isLocalhost, router]);
+  }, [user, isLoading, isDevMode, router]);
 
   if (isLoading) {
     return <LoadingPage />;
   }
 
-  if (user && !isLocalhost) {
+  if (user && !isDevMode) {
     return null;
   }
 

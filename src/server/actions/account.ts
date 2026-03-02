@@ -3,11 +3,10 @@
 import { del, list } from '@vercel/blob';
 import { eq } from 'drizzle-orm';
 
-import { env } from '~/env';
+import { isDevMode } from '~/lib/dev-mode';
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { users } from '~/server/db/schema';
-import { isLocalhostFromHeaders } from '~/server/localhost';
 
 const BATCH_SIZE = 100;
 
@@ -19,10 +18,7 @@ export async function deleteAccountAction(): Promise<{ error?: string }> {
     return { error: 'Unauthorized' };
   }
 
-  const isLocalhost = await isLocalhostFromHeaders();
-  const blobToken = env.BLOB_READ_WRITE_TOKEN;
-
-  if (!isLocalhost && blobToken && blobToken !== 'dummy') {
+  if (!isDevMode()) {
     try {
       let cursor: string | undefined;
       do {

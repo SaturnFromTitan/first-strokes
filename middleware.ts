@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { isLocalhostFromRequest } from './src/lib/localhost';
+import { isDevMode } from './src/lib/dev-mode';
 import { auth } from './src/auth';
 
 /** Paths that do not require authentication. All other paths are protected. */
 const UNPROTECTED_PATHS = [
   '/', // login page
-  '/api/auth', // NextAuth + dev-login, dev-logout, me
+  '/api/auth', // NextAuth callbacks
 ];
 
 export default auth((request) => {
@@ -19,7 +19,7 @@ export default auth((request) => {
     return NextResponse.next();
   }
 
-  if (isLocalhostFromRequest(request)) {
+  if (isDevMode()) {
     return NextResponse.next();
   }
 
