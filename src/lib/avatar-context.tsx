@@ -78,11 +78,9 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
 
   const saveAvatars = async () => {
     await saveAvatarsAction(
-      avatars.map((avatar, index) => ({
+      avatars.map((avatar) => ({
         id: avatar.id,
         name: avatar.name,
-        image: avatar.image,
-        order: index,
       })),
     );
   };

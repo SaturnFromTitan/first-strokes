@@ -1,9 +1,9 @@
 'use server';
 
-import { and, asc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { sanitizeAvatarName } from '~/lib/avatar-name';
-import { DEFAULT_AVATAR_TEMPLATES } from '~/lib/default-avatars';
+import { ensureUserAvatars } from '~/server/avatar-bootstrap';
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { avatars } from '~/server/db/schema';
@@ -17,8 +17,6 @@ export interface AvatarItem {
 interface AvatarUpdateInput {
   id: number;
   name: string;
-  image: string;
-  order: number;
 }
 
 async function requireUserId() {
@@ -34,27 +32,7 @@ async function requireUserId() {
 
 export async function getAvatarsAction(): Promise<AvatarItem[]> {
   const userId = await requireUserId();
-
-  let userAvatars = await db.query.avatars.findMany({
-    where: eq(avatars.userId, userId),
-    orderBy: asc(avatars.order),
-  });
-
-  if (userAvatars.length === 0) {
-    const insertedAvatars = await db
-      .insert(avatars)
-      .values(
-        DEFAULT_AVATAR_TEMPLATES.map((avatar, index) => ({
-          userId,
-          name: avatar.name,
-          imageUrl: avatar.imageUrl,
-          order: index,
-        })),
-      )
-      .returning();
-
-    userAvatars = insertedAvatars.sort((a, b) => a.order - b.order);
-  }
+  const userAvatars = await ensureUserAvatars(userId);
 
   return userAvatars.map((avatar) => ({
     id: avatar.id,
@@ -68,12 +46,13 @@ export async function saveAvatarsAction(avatarUpdates: AvatarUpdateInput[]) {
 
   await db.transaction(async (tx) => {
     for (const avatar of avatarUpdates) {
+      const sanitizedName = sanitizeAvatarName(avatar.name);
+      const nameUpdate = sanitizedName ? { name: sanitizedName } : {};
+
       await tx
         .update(avatars)
         .set({
-          name: sanitizeAvatarName(avatar.name),
-          imageUrl: avatar.image,
-          order: avatar.order,
+          ...nameUpdate,
         })
         .where(and(eq(avatars.id, avatar.id), eq(avatars.userId, userId)));
     }
