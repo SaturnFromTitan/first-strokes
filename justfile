@@ -36,6 +36,7 @@ lint:
 # Start the development server
 start: db-start db-migrate
   pnpm exec tsx scripts/seed-dev-user.ts
+  rm -rf .next
   pnpm exec next dev --turbopack
 
 # Build the application

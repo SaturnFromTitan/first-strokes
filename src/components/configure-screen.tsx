@@ -55,15 +55,21 @@ export function ConfigureScreen() {
       return;
     }
 
-    // In dev mode there is no real Blob store; store the image as a data URL in DB.
+    // In dev mode: upload via API route (avoids Server Action RSC nesting limit).
     if (isAuthDisabled) {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+      const formData = new FormData();
+      formData.append("avatarId", String(id));
+      formData.append("file", file);
+      const res = await fetch("/api/avatar/upload", {
+        method: "POST",
+        body: formData,
       });
-      await saveAvatarImage(id, dataUrl);
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(err.error ?? "Upload failed");
+      }
       updateAvatarState(id, avatar.name, proxyUrl(id));
       return;
     }
