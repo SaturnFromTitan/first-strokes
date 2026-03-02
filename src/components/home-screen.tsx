@@ -4,6 +4,7 @@ import { Play, LogOut, Settings, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { LegalLinks } from "~/components/legal-links";
 import { useAuth } from "~/lib/auth-context";
 import { deleteAccountAction } from "~/server/actions/account";
 
@@ -77,6 +78,10 @@ export function HomeScreen() {
         <LogOut className="h-5 w-5" />
         Sign Out
       </button>
+
+      <div className="mt-2">
+        <LegalLinks />
+      </div>
     </main>
   );
 }

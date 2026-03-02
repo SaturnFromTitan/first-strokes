@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { LegalLinks } from "~/components/legal-links";
 import { useAuth } from "~/lib/auth-context";
 import { KeyRound } from "lucide-react";
 
@@ -80,6 +81,10 @@ export function LoginScreen() {
           </>
         )}
       </button>
+
+      <div className="mt-2">
+        <LegalLinks />
+      </div>
     </main>
   );
 }
