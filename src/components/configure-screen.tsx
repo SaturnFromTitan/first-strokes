@@ -1,7 +1,7 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
-import { ArrowLeft, Save, Upload } from "lucide-react";
+import { ArrowLeft, Upload } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -29,7 +29,12 @@ export function ConfigureScreen() {
     saveAvatars,
   } = useAvatars();
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
+  const [isNameDirty, setIsNameDirty] = useState(false);
+  const [isSavingNames, setIsSavingNames] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
+    "idle",
+  );
+  const savePromiseRef = useRef<Promise<void> | null>(null);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   if (isLoading) {
@@ -80,17 +85,64 @@ export function ConfigureScreen() {
     updateAvatarState(id, avatar.name, proxyUrl(id));
   };
 
-  const handleSave = async () => {
-    await saveAvatars();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  const persistNamesIfDirty = async () => {
+    if (savePromiseRef.current) {
+      await savePromiseRef.current;
+    }
+    if (!isNameDirty) {
+      return;
+    }
+
+    const savePromise = (async () => {
+      setIsSavingNames(true);
+      setSaveStatus("idle");
+      try {
+        await saveAvatars();
+        setIsNameDirty(false);
+        setSaveStatus("saved");
+      } catch (error) {
+        console.error("Failed to save avatar names", error);
+        setSaveStatus("error");
+        throw error;
+      } finally {
+        setIsSavingNames(false);
+      }
+    })();
+
+    savePromiseRef.current = savePromise;
+    try {
+      await savePromise;
+    } finally {
+      if (savePromiseRef.current === savePromise) {
+        savePromiseRef.current = null;
+      }
+    }
+  };
+
+  const handleBack = async () => {
+    try {
+      await persistNamesIfDirty();
+      router.push("/home");
+    } catch {
+      // Keep user on page to retry after failed save.
+    }
   };
 
   return (
     <main className="bg-background flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
-      <h1 className="text-primary text-3xl font-bold md:text-4xl">
-        Configure Friends!
-      </h1>
+      <div className="relative flex w-full max-w-3xl items-center justify-center">
+        <button
+          onClick={() => void handleBack()}
+          disabled={isSavingNames}
+          className="border-border bg-card text-card-foreground absolute left-0 flex items-center gap-2 rounded-2xl border-2 px-5 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <ArrowLeft className="h-5 w-5" />
+          Home
+        </button>
+        <h1 className="text-primary text-3xl font-bold md:text-4xl">
+          Configure Friends!
+        </h1>
+      </div>
       <div className="w-full max-w-3xl">
         <p className="text-muted-foreground text-center text-base leading-relaxed font-medium text-balance md:text-lg">
           Please upload pictures of family members, friends or stuffed animals
@@ -137,35 +189,19 @@ export function ConfigureScreen() {
             <input
               type="text"
               value={avatar.name}
-              onChange={(event) =>
-                updateAvatarState(avatar.id, event.target.value, avatar.image)
-              }
+              onChange={(event) => {
+                updateAvatarState(avatar.id, event.target.value, avatar.image);
+                setIsNameDirty(true);
+                setSaveStatus("idle");
+              }}
+              onBlur={() => {
+                void persistNamesIfDirty();
+              }}
               className="border-border bg-background text-foreground focus:border-primary w-full rounded-xl border-2 px-4 py-3 text-center text-lg font-semibold transition-colors outline-none"
               placeholder="Enter name..."
             />
           </div>
         ))}
-      </div>
-
-      <div className="flex gap-4">
-        <button
-          onClick={() => router.push("/home")}
-          className="border-border bg-card text-card-foreground flex items-center gap-2 rounded-2xl border-2 px-8 py-4 text-lg font-semibold shadow transition-all hover:scale-105 active:scale-95"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          Back
-        </button>
-        <button
-          onClick={() => void handleSave()}
-          className={`flex items-center gap-3 rounded-2xl px-10 py-4 text-lg font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${
-            saved
-              ? "bg-accent text-accent-foreground"
-              : "bg-primary text-primary-foreground"
-          }`}
-        >
-          <Save className="h-6 w-6" />
-          {saved ? "Saved!" : "Save"}
-        </button>
       </div>
     </main>
   );
