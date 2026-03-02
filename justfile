@@ -1,5 +1,8 @@
 set shell := ["bash", "-c"]
 
+# Define a variable for the db docker container name
+DB_CONTAINER_NAME := "first-strokes-postgres"
+
 # default recipe to display help information
 @list:
   just --list
@@ -43,9 +46,12 @@ build:
 db-start:
   ./start-database.sh
 
+db-stop:
+  docker stop {{DB_CONTAINER_NAME}}
+
 # deletes the local postgres instance
 db-wipe:
-  docker rm -f first-strokes-postgres
+  docker rm -f {{DB_CONTAINER_NAME}}
 
 # generates the database schema
 db-generate:
