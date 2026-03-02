@@ -38,6 +38,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           allowedContentTypes: ALLOWED_CONTENT_TYPES,
           maximumSizeInBytes: MAX_FILE_SIZE_BYTES,
           addRandomSuffix: false,
+          allowOverwrite: true,
           tokenPayload: JSON.stringify({ userId }),
         };
       },

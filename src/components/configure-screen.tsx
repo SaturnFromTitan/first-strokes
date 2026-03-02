@@ -74,11 +74,7 @@ export function ConfigureScreen() {
       return;
     }
 
-    const extension = file.type.split("/")[1];
-    if (!extension) {
-      throw new Error("Could not determine file extension from MIME type");
-    }
-    const pathname = `${user.id}/${crypto.randomUUID()}.${extension}`;
+    const pathname = `${user.id}/${id}`;
     const uploadedBlob = await upload(pathname, file, {
       access: "private",
       handleUploadUrl: "/api/avatar/upload-token",
