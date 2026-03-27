@@ -119,7 +119,7 @@ export function SuccessScreen({
       <audio src="/assets/sounds/barking-puppy.mp3" autoPlay />
       <CelebrationEffects confetti={confetti} sparkles={sparkles} />
 
-      <div className="animate-bounce-in border-secondary bg-card relative h-56 w-56 overflow-hidden rounded-3xl border-4 shadow-2xl sm:h-72 sm:w-72">
+      <div className="animate-bounce-in border-primary bg-card relative h-56 w-56 overflow-hidden rounded-3xl border-4 shadow-2xl sm:h-72 sm:w-72">
         <Image
           src={`/assets/images/rewards/${rewardId}.webp`}
           alt="A happy little puppy celebrating your success"
