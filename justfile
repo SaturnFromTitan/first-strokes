@@ -34,15 +34,15 @@ lint:
   pre-commit run --all-files
 
 # Start the development server
-start: db-start db-migrate
-  pnpm run optimize-images
+start: db-start db-migrate build
   pnpm exec tsx scripts/seed-dev-user.ts
   rm -rf .next
-  pnpm run dev
+  pnpm exec next dev --turbopack
 
 # Build the application
 build:
-  pnpm run build
+  pnpm run optimize-images
+  pnpm exec next build
 
 # starts a local postgres instance via docker
 db-start:

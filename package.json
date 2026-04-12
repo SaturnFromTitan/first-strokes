@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --turbopack",
+    "_comment": "These scripts exist for Vercel CI — use the justfile for local development.",
     "optimize-images": "tsx scripts/optimize-images.ts",
     "build": "pnpm run optimize-images && next build && drizzle-kit migrate"
   },
