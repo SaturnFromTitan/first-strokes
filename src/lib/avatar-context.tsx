@@ -10,11 +10,7 @@ import {
 
 import { sanitizeAvatarName } from "~/lib/avatar-name";
 import { useAuth } from "~/lib/auth-context";
-import {
-  getAvatarsAction,
-  saveAvatarsAction,
-  saveAvatarImageAction,
-} from "~/server/actions/avatar";
+import { getAvatarsAction, saveAvatarsAction } from "~/server/actions/avatar";
 
 export interface Avatar {
   id: number;
@@ -26,7 +22,6 @@ interface AvatarContextType {
   avatars: Avatar[];
   isLoading: boolean;
   updateAvatarState: (id: number, name: string, image: string) => void;
-  saveAvatarImage: (id: number, imageUrl: string) => Promise<void>;
   saveAvatars: () => Promise<void>;
 }
 
@@ -63,6 +58,24 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     void loadAvatars();
   }, [user, authLoading]);
 
+  // Preload all avatar and reward images as soon as the user is authenticated
+  // and avatars are fetched. This populates the browser cache before the user
+  // navigates to /play, /configure, or completes a game.
+  useEffect(() => {
+    if (avatars.length === 0) return;
+
+    for (const avatar of avatars) {
+      const img = new window.Image();
+      img.src = avatar.image;
+    }
+
+    const REWARD_COUNT = 6;
+    for (let i = 0; i < REWARD_COUNT; i++) {
+      const img = new window.Image();
+      img.src = `/assets/images/rewards/${i}.webp`;
+    }
+  }, [avatars]);
+
   const updateAvatarState = (id: number, name: string, image: string) => {
     const sanitized = sanitizeAvatarName(name);
     setAvatars((prev) =>
@@ -70,10 +83,6 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
         avatar.id === id ? { ...avatar, name: sanitized, image } : avatar,
       ),
     );
-  };
-
-  const saveAvatarImage = async (id: number, imageUrl: string) => {
-    await saveAvatarImageAction(id, imageUrl);
   };
 
   const saveAvatars = async () => {
@@ -91,7 +100,6 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
         avatars,
         isLoading,
         updateAvatarState,
-        saveAvatarImage,
         saveAvatars,
       }}
     >

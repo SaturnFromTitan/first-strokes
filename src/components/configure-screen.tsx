@@ -1,6 +1,5 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
 import { ArrowLeft, Upload } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -20,14 +19,8 @@ function proxyUrl(avatarId: number): string {
 }
 
 export function ConfigureScreen() {
-  const { user, isAuthDisabled } = useAuth();
-  const {
-    avatars,
-    isLoading,
-    updateAvatarState,
-    saveAvatarImage,
-    saveAvatars,
-  } = useAvatars();
+  const { user } = useAuth();
+  const { avatars, isLoading, updateAvatarState, saveAvatars } = useAvatars();
   const router = useRouter();
   const [isNameDirty, setIsNameDirty] = useState(false);
   const [isSavingNames, setIsSavingNames] = useState(false);
@@ -55,32 +48,19 @@ export function ConfigureScreen() {
       return;
     }
 
-    // In dev mode: upload via API route (avoids Server Action RSC nesting limit).
-    if (isAuthDisabled) {
-      const formData = new FormData();
-      formData.append("avatarId", String(id));
-      formData.append("file", file);
-      const res = await fetch("/api/avatar/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(err.error ?? "Upload failed");
-      }
-      updateAvatarState(id, avatar.name, proxyUrl(id));
-      return;
+    const formData = new FormData();
+    formData.append("avatarId", String(id));
+    formData.append("file", file);
+
+    const res = await fetch("/api/avatar/upload", {
+      method: "POST",
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(err.error ?? "Upload failed");
     }
 
-    const pathname = `${user.id}/${id}`;
-    const uploadedBlob = await upload(pathname, file, {
-      access: "private",
-      handleUploadUrl: "/api/avatar/upload-token",
-    });
-
-    await saveAvatarImage(id, uploadedBlob.url);
     updateAvatarState(id, avatar.name, proxyUrl(id));
   };
 
@@ -161,8 +141,8 @@ export function ConfigureScreen() {
                 src={avatar.image}
                 alt={avatar.name}
                 fill
+                sizes="128px"
                 className="object-cover transition-opacity group-hover:opacity-60"
-                unoptimized
               />
               <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
                 <Upload className="text-foreground h-8 w-8" />

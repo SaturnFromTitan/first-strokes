@@ -58,15 +58,3 @@ export async function saveAvatarsAction(avatarUpdates: AvatarUpdateInput[]) {
     }
   });
 }
-
-export async function saveAvatarImageAction(
-  avatarId: number,
-  imageUrl: string,
-) {
-  const userId = await requireUserId();
-
-  await db
-    .update(avatars)
-    .set({ imageUrl })
-    .where(and(eq(avatars.id, avatarId), eq(avatars.userId, userId)));
-}

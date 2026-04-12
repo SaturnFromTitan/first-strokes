@@ -1,3 +1,4 @@
+import { put } from '@vercel/blob';
 import { and, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 
@@ -9,19 +10,21 @@ import {
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { avatars } from '~/server/db/schema';
+import {
+  PROCESSED_AVATAR_CONTENT_TYPE,
+  processAvatarImage,
+} from '~/server/image-processing';
+
+export const maxDuration = 15;
 
 /**
- * Dev-only: accepts multipart file upload and stores image as data URL in DB.
- * Avoids passing large base64 through Server Actions (RSC nesting limit).
+ * Unified avatar upload endpoint.
+ * - Accepts a multipart file upload (avatarId + file)
+ * - Resizes & converts to WebP via sharp
+ * - In dev mode: stores as base64 data URL in DB
+ * - In production: uploads processed WebP to Vercel Blob, stores blob URL in DB
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  if (!isAuthDisabled()) {
-    return NextResponse.json(
-      { error: 'Use Blob upload in production' },
-      { status: 400 },
-    );
-  }
-
   const session = await getAuthSession();
   const userId = session?.user?.id;
   if (!userId) {
@@ -67,13 +70,46 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const buffer = await file.arrayBuffer();
-  const base64 = Buffer.from(buffer).toString('base64');
-  const dataUrl = `data:${file.type};base64,${base64}`;
+  // Verify ownership before doing any processing.
+  const existing = await db.query.avatars.findFirst({
+    where: and(eq(avatars.id, id), eq(avatars.userId, userId)),
+  });
+  if (!existing) {
+    return NextResponse.json({ error: 'Avatar not found' }, { status: 404 });
+  }
+
+  let processed: Buffer;
+  try {
+    const inputBuffer = Buffer.from(await file.arrayBuffer());
+    processed = await processAvatarImage(inputBuffer);
+  } catch (error) {
+    console.error('Failed to process image', error);
+    return NextResponse.json(
+      { error: 'Failed to process image' },
+      { status: 400 },
+    );
+  }
+
+  let imageUrl: string;
+  if (isAuthDisabled()) {
+    // Dev: store as data URL in DB
+    const base64 = processed.toString('base64');
+    imageUrl = `data:${PROCESSED_AVATAR_CONTENT_TYPE};base64,${base64}`;
+  } else {
+    // Prod: upload processed WebP to Vercel Blob
+    const pathname = `${userId}/${id}.webp`;
+    const blob = await put(pathname, processed, {
+      access: 'private',
+      contentType: PROCESSED_AVATAR_CONTENT_TYPE,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    imageUrl = blob.url;
+  }
 
   await db
     .update(avatars)
-    .set({ imageUrl: dataUrl })
+    .set({ imageUrl })
     .where(and(eq(avatars.id, id), eq(avatars.userId, userId)));
 
   return NextResponse.json({ ok: true });

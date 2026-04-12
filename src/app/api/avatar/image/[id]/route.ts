@@ -60,7 +60,7 @@ export async function GET(
   return new NextResponse(result.stream, {
     headers: {
       'Content-Type': result.blob.contentType,
-      'Cache-Control': 'private, max-age=3600',
+      'Cache-Control': 'private, max-age=31536000, immutable',
     },
   });
 }
