@@ -71,10 +71,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // Verify ownership before doing any processing.
-  const existing = await db.query.avatars.findFirst({
-    where: and(eq(avatars.id, id), eq(avatars.userId, userId)),
-  });
-  if (!existing) {
+  const [exists] = await db
+    .select({ id: avatars.id })
+    .from(avatars)
+    .where(and(eq(avatars.id, id), eq(avatars.userId, userId)))
+    .limit(1);
+  if (!exists) {
     return NextResponse.json({ error: 'Avatar not found' }, { status: 404 });
   }
 
