@@ -38,10 +38,11 @@ export async function getAvatarsAction(): Promise<AvatarItem[]> {
     id: avatar.id,
     name: avatar.name,
     // Static public assets are served directly; blobs and data URLs go through
-    // the auth-gated proxy.
+    // the auth-gated proxy. The updatedAt timestamp busts the cache when a new
+    // image is uploaded.
     image: avatar.imageUrl.startsWith('/')
       ? avatar.imageUrl
-      : `/api/avatar/image/${avatar.id}`,
+      : `/api/avatar/image/${avatar.id}?v=${avatar.updatedAt.getTime()}`,
   }));
 }
 
