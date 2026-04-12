@@ -46,8 +46,8 @@ export function AvatarGrid() {
                 src={avatar.image}
                 alt={avatar.name}
                 fill
-                sizes="(min-width: 640px) 224px, 45vw"
                 className="object-cover"
+                unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
               />
             </button>
           </div>

@@ -76,8 +76,8 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
             src={avatar.image}
             alt={avatar.name}
             fill
-            sizes="(min-width: 640px) 208px, 160px"
             className="object-cover"
+            unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
             priority
           />
         </div>

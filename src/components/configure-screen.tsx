@@ -141,8 +141,8 @@ export function ConfigureScreen() {
                 src={avatar.image}
                 alt={avatar.name}
                 fill
-                sizes="128px"
                 className="object-cover transition-opacity group-hover:opacity-60"
+                unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
               />
               <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
                 <Upload className="text-foreground h-8 w-8" />
