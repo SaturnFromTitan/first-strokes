@@ -1,13 +1,13 @@
 import { get } from '@vercel/blob';
 import { and, eq } from 'drizzle-orm';
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { avatars } from '~/server/db/schema';
 
 export async function GET(
-  request: NextRequest,
+  _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<NextResponse> {
   const session = await getAuthSession();
@@ -41,10 +41,6 @@ export async function GET(
     return new NextResponse(buffer, {
       headers: { 'Content-Type': contentType, 'Cache-Control': 'no-store' },
     });
-  }
-
-  if (imageUrl.startsWith('/')) {
-    return NextResponse.redirect(new URL(imageUrl, request.url));
   }
 
   if (!imageUrl.startsWith('https://') && !imageUrl.startsWith('http://')) {

@@ -37,7 +37,11 @@ export async function getAvatarsAction(): Promise<AvatarItem[]> {
   return userAvatars.map((avatar) => ({
     id: avatar.id,
     name: avatar.name,
-    image: `/api/avatar/image/${avatar.id}`,
+    // Static public assets are served directly; blobs and data URLs go through
+    // the auth-gated proxy.
+    image: avatar.imageUrl.startsWith('/')
+      ? avatar.imageUrl
+      : `/api/avatar/image/${avatar.id}`,
   }));
 }
 

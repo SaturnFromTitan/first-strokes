@@ -51,7 +51,7 @@ db-stop:
 db-wipe:
   docker rm -f {{DB_CONTAINER_NAME}}
 
-# generates the database schema
+# generates a new migration file
 db-generate:
   pnpm exec drizzle-kit generate
 
