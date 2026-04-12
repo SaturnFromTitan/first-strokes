@@ -10,6 +10,9 @@ const config: NextConfig = {
   experimental: {
     reactCompiler: true,
   },
+  images: {
+    formats: ['image/webp'],
+  },
   // these are validated as separate CI checks
   eslint: {
     ignoreDuringBuilds: true,

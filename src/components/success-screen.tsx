@@ -124,6 +124,7 @@ export function SuccessScreen({
           src={`/assets/images/rewards/${rewardId}.webp`}
           alt="A happy little puppy celebrating your success"
           fill
+          sizes="(min-width: 640px) 288px, 224px"
           className="object-cover"
         />
       </div>

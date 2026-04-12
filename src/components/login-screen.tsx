@@ -36,9 +36,10 @@ export function LoginScreen() {
     <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-6 p-6">
       <div className="animate-float relative h-48 w-48 md:h-64 md:w-64">
         <Image
-          src="/assets/images/mascot.png"
+          src="/assets/images/mascot.webp"
           alt="Friendly purple monkey mascot"
           fill
+          sizes="(min-width: 768px) 256px, 192px"
           className="rounded-3xl object-contain"
           priority
         />

@@ -4,7 +4,7 @@ set shell := ["bash", "-c"]
 DB_CONTAINER_NAME := "first-strokes-postgres"
 
 # default recipe to display help information
-@list:
+_list:
   just --list
 
 # remove files created by tooling and packaging
@@ -35,13 +35,10 @@ lint:
 
 # Start the development server
 start: db-start db-migrate
+  pnpm run optimize-images
   pnpm exec tsx scripts/seed-dev-user.ts
   rm -rf .next
   pnpm exec next dev --turbopack
-
-# Build the application
-build:
-  pnpm exec next build
 
 # starts a local postgres instance via docker
 db-start:
@@ -54,7 +51,7 @@ db-stop:
 db-wipe:
   docker rm -f {{DB_CONTAINER_NAME}}
 
-# generates the database schema
+# generates a new migration file
 db-generate:
   pnpm exec drizzle-kit generate
 

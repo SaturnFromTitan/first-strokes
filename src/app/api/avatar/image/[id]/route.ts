@@ -1,13 +1,13 @@
 import { get } from '@vercel/blob';
 import { and, eq } from 'drizzle-orm';
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
 import { avatars } from '~/server/db/schema';
 
 export async function GET(
-  request: NextRequest,
+  _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<NextResponse> {
   const session = await getAuthSession();
@@ -43,10 +43,6 @@ export async function GET(
     });
   }
 
-  if (imageUrl.startsWith('/')) {
-    return NextResponse.redirect(new URL(imageUrl, request.url));
-  }
-
   if (!imageUrl.startsWith('https://') && !imageUrl.startsWith('http://')) {
     return new NextResponse('Invalid image URL', { status: 400 });
   }
@@ -60,7 +56,7 @@ export async function GET(
   return new NextResponse(result.stream, {
     headers: {
       'Content-Type': result.blob.contentType,
-      'Cache-Control': 'private, max-age=3600',
+      'Cache-Control': 'private, max-age=31536000, immutable',
     },
   });
 }

@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "_comment": "These scripts exist for Vercel CI — use the justfile for local development.",
+    "optimize-images": "tsx scripts/optimize-images.ts",
+    "build": "pnpm run optimize-images && next build && drizzle-kit migrate"
+  },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.1",
     "@t3-oss/env-nextjs": "^0.12.0",
@@ -15,6 +20,7 @@
     "postgres": "^3.4.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "sharp": "^0.34.5",
     "tailwind-merge": "^3.3.1",
     "zod": "^4.3.6"
   },
@@ -45,7 +51,6 @@
   "pnpm": {
     "ignoredBuiltDependencies": [
       "esbuild",
-      "sharp",
       "unrs-resolver"
     ]
   }
