@@ -28,6 +28,7 @@ export function ConfigureScreen() {
   const [uploadStatus, setUploadStatus] = useState<
     Record<number, "uploading" | "error" | undefined>
   >({});
+  const [dragOverId, setDragOverId] = useState<number | null>(null);
   const savePromiseRef = useRef<Promise<void> | null>(null);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -169,11 +170,40 @@ export function ConfigureScreen() {
               className="border-border bg-card flex flex-col items-center gap-4 rounded-3xl border-2 p-6 shadow-lg"
             >
               <div
-                className={`group border-border bg-muted relative h-32 w-32 overflow-hidden rounded-2xl border-2 ${
+                className={`group border-border bg-muted relative h-32 w-32 overflow-hidden rounded-2xl border-2 transition-all ${
                   isUploading ? "cursor-wait" : "cursor-pointer"
+                } ${
+                  dragOverId === avatar.id
+                    ? "border-primary ring-primary/40 scale-105 ring-4"
+                    : ""
                 }`}
                 onClick={() => {
                   if (!isUploading) fileInputRefs.current[index]?.click();
+                }}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  if (isUploading) return;
+                  event.dataTransfer.dropEffect = "copy";
+                  if (dragOverId !== avatar.id) setDragOverId(avatar.id);
+                }}
+                onDragEnter={(event) => {
+                  event.preventDefault();
+                  if (!isUploading) setDragOverId(avatar.id);
+                }}
+                onDragLeave={(event) => {
+                  if (
+                    event.currentTarget.contains(event.relatedTarget as Node)
+                  ) {
+                    return;
+                  }
+                  setDragOverId((prev) => (prev === avatar.id ? null : prev));
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setDragOverId((prev) => (prev === avatar.id ? null : prev));
+                  if (isUploading) return;
+                  const file = event.dataTransfer.files?.[0];
+                  if (file) void handleImageUpload(avatar.id, file);
                 }}
               >
                 <Image
