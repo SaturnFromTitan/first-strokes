@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { LoadingPage } from "~/components/loading-page";
 import { useAvatars } from "~/lib/avatar-context";
 import { useAuth } from "~/lib/auth-context";
+import { processAvatarImageClient } from "~/lib/client-image-processing";
 
 import {
   ALLOWED_CONTENT_TYPES,
@@ -65,9 +66,19 @@ export function ConfigureScreen() {
     setUploadStatus((prev) => ({ ...prev, [id]: "uploading" }));
 
     try {
+      let toUpload: Blob = file;
+      try {
+        toUpload = await processAvatarImageClient(file);
+      } catch (error) {
+        console.warn(
+          "Client image processing failed, uploading original",
+          error,
+        );
+      }
+
       const formData = new FormData();
       formData.append("avatarId", String(id));
-      formData.append("file", file);
+      formData.append("file", toUpload, "avatar.webp");
 
       const res = await fetch("/api/avatar/upload", {
         method: "POST",
