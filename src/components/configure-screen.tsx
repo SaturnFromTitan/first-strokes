@@ -25,7 +25,7 @@ export function ConfigureScreen() {
   const [isNameDirty, setIsNameDirty] = useState(false);
   const [isSavingNames, setIsSavingNames] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<
-    Record<number, "uploading" | "success" | "error" | undefined>
+    Record<number, "uploading" | "error" | undefined>
   >({});
   const savePromiseRef = useRef<Promise<void> | null>(null);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -34,11 +34,11 @@ export function ConfigureScreen() {
     return <LoadingPage />;
   }
 
-  const flashStatus = (id: number, status: "success" | "error") => {
-    setUploadStatus((prev) => ({ ...prev, [id]: status }));
+  const flashError = (id: number) => {
+    setUploadStatus((prev) => ({ ...prev, [id]: "error" }));
     setTimeout(() => {
       setUploadStatus((prev) => {
-        if (prev[id] !== status) return prev;
+        if (prev[id] !== "error") return prev;
         const next = { ...prev };
         delete next[id];
         return next;
@@ -58,7 +58,7 @@ export function ConfigureScreen() {
       !ALLOWED_CONTENT_TYPES.includes(file.type) ||
       file.size > MAX_FILE_SIZE_BYTES
     ) {
-      flashStatus(id, "error");
+      flashError(id);
       return;
     }
 
@@ -78,10 +78,10 @@ export function ConfigureScreen() {
       }
 
       updateAvatarState(id, avatar.name, proxyUrl(id));
-      flashStatus(id, "success");
+      // Spinner stays until the <Image> fires onLoad for the new src.
     } catch (error) {
       console.error("Avatar upload failed", error);
-      flashStatus(id, "error");
+      flashError(id);
     }
   };
 
@@ -171,6 +171,14 @@ export function ConfigureScreen() {
                   fill
                   className="object-cover transition-opacity group-hover:opacity-60"
                   unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
+                  onLoad={() => {
+                    setUploadStatus((prev) => {
+                      if (prev[avatar.id] !== "uploading") return prev;
+                      const next = { ...prev };
+                      delete next[avatar.id];
+                      return next;
+                    });
+                  }}
                 />
                 {!isUploading && !status && (
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
