@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { LegalLinks } from "~/components/legal-links";
+import { Button } from "~/components/ui/button";
 import { useAuth } from "~/lib/auth-context";
 import { deleteAccountAction } from "~/server/actions/account";
 
@@ -43,41 +44,44 @@ export function HomeScreen() {
       </div>
 
       <div className="flex flex-col gap-6 sm:flex-row">
-        <button
+        <Button
           onClick={() => router.push("/play")}
-          className="group bg-primary text-primary-foreground flex w-52 flex-col items-center gap-3 rounded-3xl px-12 py-8 shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
+          className="group w-52 flex-col gap-3 rounded-3xl px-12 py-8"
         >
           <Play className="h-12 w-12 transition-transform group-hover:scale-110 group-hover:rotate-3" />
-          <span className="text-2xl font-bold">Play</span>
-        </button>
+          <span className="text-2xl">Play</span>
+        </Button>
 
-        <button
+        <Button
+          variant="secondary"
           onClick={() => router.push("/configure")}
-          className="group bg-secondary text-secondary-foreground flex w-52 flex-col items-center gap-3 rounded-3xl px-12 py-8 shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
+          className="group w-52 flex-col gap-3 rounded-3xl px-12 py-8"
         >
           <Settings className="h-12 w-12 transition-transform group-hover:rotate-90" />
-          <span className="text-2xl font-bold">Configure Friends</span>
-        </button>
+          <span className="text-2xl">Configure Friends</span>
+        </Button>
 
-        <button
+        <Button
+          variant="secondary"
           onClick={() => void handleDeleteAccount()}
           disabled={deleting}
-          className="group border-border bg-card text-card-foreground flex w-52 flex-col items-center gap-3 rounded-3xl border-2 px-12 py-8 shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95 disabled:opacity-50"
+          className="group w-52 flex-col gap-3 rounded-3xl px-12 py-8"
         >
           <Trash2 className="h-12 w-12 transition-transform group-hover:scale-110" />
-          <span className="text-2xl font-bold">
+          <span className="text-2xl">
             {deleting ? "Deleting…" : "Delete Account"}
           </span>
-        </button>
+        </Button>
       </div>
 
-      <button
+      <Button
+        variant="secondary"
         onClick={signOut}
-        className="border-border bg-card text-card-foreground flex items-center gap-2 rounded-2xl border-2 px-6 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95"
+        className="min-h-12 px-6 py-3 text-base md:min-h-12"
       >
         <LogOut className="h-5 w-5" />
         Sign Out
-      </button>
+      </Button>
 
       <div className="mt-2">
         <LegalLinks />

@@ -71,6 +71,10 @@
   --color-sunshine: hsl(var(--sunshine));
   --color-mint: hsl(var(--mint));
   --color-coral: hsl(var(--coral));
+  /* Northstar elevation — see DESIGN-GUIDE.md §6 */
+  --shadow-soft: 0 4px 16px -4px hsl(262 40% 40% / 0.12);
+  --shadow-lift: 0 12px 32px -8px hsl(262 45% 35% / 0.2);
+  --shadow-lift-hover: 0 18px 40px -10px hsl(262 45% 35% / 0.28);
 }
 
 @layer utilities {
@@ -186,6 +190,16 @@
   }
 }
 
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
 @keyframes sparkle {
   0%,
   100% {
@@ -228,4 +242,14 @@
 
 .animate-flash-fade {
   animation: flash-fade 2s ease-out forwards;
+}
+
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe {
+    animation: none;
+  }
 }

@@ -4,6 +4,8 @@ import { Home } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+import { Button } from "~/components/ui/button";
+
 interface SuccessScreenProps {
   avatarName: string;
   onHome: () => void;
@@ -135,13 +137,10 @@ export function SuccessScreen({
         </h1>
       </div>
 
-      <button
-        onClick={onHome}
-        className="animate-bounce-in bg-primary text-primary-foreground z-10 flex items-center gap-3 rounded-2xl px-10 py-4 text-xl font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
-      >
+      <Button onClick={onHome} className="animate-bounce-in z-10 text-xl">
         <Home className="h-6 w-6" />
         Play Again
-      </button>
+      </Button>
     </main>
   );
 }

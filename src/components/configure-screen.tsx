@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { LoadingPage } from "~/components/loading-page";
+import { Button } from "~/components/ui/button";
 import { useAvatars } from "~/lib/avatar-context";
 import { useAuth } from "~/lib/auth-context";
 import { processAvatarImageClient } from "~/lib/client-image-processing";
@@ -140,14 +141,15 @@ export function ConfigureScreen() {
   return (
     <main className="bg-background flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
       <div className="relative flex w-full max-w-3xl items-center justify-center">
-        <button
+        <Button
+          variant="secondary"
           onClick={() => void handleBack()}
           disabled={isSavingNames}
-          className="border-border bg-card text-card-foreground absolute left-0 flex items-center gap-2 rounded-2xl border-2 px-5 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+          className="absolute left-0 min-h-14 px-5 py-3 text-base md:min-h-14"
         >
           <ArrowLeft className="h-5 w-5" />
           Home
-        </button>
+        </Button>
         <h1 className="text-primary text-3xl font-bold md:text-4xl">
           Configure Friends!
         </h1>

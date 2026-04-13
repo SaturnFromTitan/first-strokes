@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import { LegalLinks } from "~/components/legal-links";
+import { Button } from "~/components/ui/button";
 import { useAuth } from "~/lib/auth-context";
 import { KeyRound } from "lucide-react";
 
@@ -66,9 +67,10 @@ export function LoginScreen() {
         ))}
       </div>
 
-      <button
+      <Button
+        variant="secondary"
         onClick={signInWithGoogle}
-        className="border-border bg-card text-card-foreground mt-2 flex items-center gap-3 rounded-2xl border-2 px-8 py-4 text-lg font-semibold shadow-lg transition-all hover:scale-105 hover:shadow-xl active:scale-95"
+        className="mt-2 text-lg"
       >
         {isAuthDisabled ? (
           <>
@@ -81,7 +83,7 @@ export function LoginScreen() {
             Sign in with Google
           </>
         )}
-      </button>
+      </Button>
 
       <div className="mt-2">
         <LegalLinks />

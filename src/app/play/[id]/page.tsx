@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { LetterGame } from "~/components/letter-game";
 import { LoadingPage } from "~/components/loading-page";
 import { SuccessScreen } from "~/components/success-screen";
+import { Button } from "~/components/ui/button";
 import { useAvatars } from "~/lib/avatar-context";
 import { useRequireAuth } from "~/hooks/use-require-auth";
 
@@ -27,12 +28,9 @@ export default function PlayAvatarRoute() {
     return (
       <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-6 p-6">
         <p className="text-foreground text-2xl font-bold">Avatar not found</p>
-        <button
-          onClick={() => router.push("/play")}
-          className="bg-primary text-primary-foreground rounded-2xl px-8 py-4 text-lg font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
-        >
+        <Button onClick={() => router.push("/play")} className="text-lg">
           Go Back
-        </button>
+        </Button>
       </main>
     );
   }
