@@ -344,7 +344,7 @@ Rough order, smallest blast radius first:
 
 1. ~~Collapse color tokens, introduce new palette variables.~~ ✅
 2. ~~Update primary/secondary button styles + add `breathe` animation.~~ ✅
-3. Home screen: hoist Play, move destructive actions behind a gear-icon settings modal with parent gate.
+3. ~~Home screen: hoist Play, move destructive actions behind a gear-icon settings modal with parent gate.~~ ✅
 4. Letter game: remove instruction text, add pulse-ring on active letter, soften wrong-key feedback.
 5. Add background blob layer.
 6. Mascot presence on home, game, and success (requires mascot variants — idle, wave, bounce, eye-cover, dance).
