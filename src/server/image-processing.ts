@@ -1,7 +1,6 @@
 import sharp from 'sharp';
 
-const AVATAR_DIMENSION = 600;
-const AVATAR_QUALITY = 80;
+import { AVATAR_DIMENSION, AVATAR_QUALITY } from '~/lib/avatar-image-constants';
 
 /**
  * Resizes an uploaded avatar image to a square WebP at standard dimensions.
