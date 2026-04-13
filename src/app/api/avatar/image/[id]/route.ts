@@ -39,7 +39,10 @@ export async function GET(
       meta?.match(/data:(.*?);/)?.[1] ?? 'application/octet-stream';
     const buffer = Buffer.from(base64 ?? '', 'base64');
     return new NextResponse(buffer, {
-      headers: { 'Content-Type': contentType, 'Cache-Control': 'no-store' },
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'private, max-age=31536000',
+      },
     });
   }
 
