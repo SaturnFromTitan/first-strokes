@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Upload } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -24,6 +24,9 @@ export function ConfigureScreen() {
   const router = useRouter();
   const [isNameDirty, setIsNameDirty] = useState(false);
   const [isSavingNames, setIsSavingNames] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<
+    Record<number, "uploading" | "success" | "error" | undefined>
+  >({});
   const savePromiseRef = useRef<Promise<void> | null>(null);
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -31,37 +34,55 @@ export function ConfigureScreen() {
     return <LoadingPage />;
   }
 
-  const handleImageUpload = async (id: number, file: File) => {
-    if (!user) {
-      throw new Error("You must be signed in to upload files");
-    }
-    if (!ALLOWED_CONTENT_TYPES.includes(file.type)) {
-      throw new Error("Unsupported file type");
-    }
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      throw new Error("Image must be smaller than 4MB");
-    }
+  const flashStatus = (id: number, status: "success" | "error") => {
+    setUploadStatus((prev) => ({ ...prev, [id]: status }));
+    setTimeout(() => {
+      setUploadStatus((prev) => {
+        if (prev[id] !== status) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }, 1000);
+  };
 
+  const handleImageUpload = async (id: number, file: File) => {
     const avatar = avatars.find((entry) => entry.id === id);
     if (!avatar) {
       console.error(`Avatar with id ${id} not found in local state`);
       return;
     }
 
-    const formData = new FormData();
-    formData.append("avatarId", String(id));
-    formData.append("file", file);
-
-    const res = await fetch("/api/avatar/upload", {
-      method: "POST",
-      body: formData,
-    });
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error ?? "Upload failed");
+    if (
+      !user ||
+      !ALLOWED_CONTENT_TYPES.includes(file.type) ||
+      file.size > MAX_FILE_SIZE_BYTES
+    ) {
+      flashStatus(id, "error");
+      return;
     }
 
-    updateAvatarState(id, avatar.name, proxyUrl(id));
+    setUploadStatus((prev) => ({ ...prev, [id]: "uploading" }));
+
+    try {
+      const formData = new FormData();
+      formData.append("avatarId", String(id));
+      formData.append("file", file);
+
+      const res = await fetch("/api/avatar/upload", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) {
+        throw new Error("Upload failed");
+      }
+
+      updateAvatarState(id, avatar.name, proxyUrl(id));
+      flashStatus(id, "success");
+    } catch (error) {
+      console.error("Avatar upload failed", error);
+      flashStatus(id, "error");
+    }
   };
 
   const persistNamesIfDirty = async () => {
@@ -128,55 +149,86 @@ export function ConfigureScreen() {
       </div>
 
       <div className="grid w-full max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {avatars.map((avatar, index) => (
-          <div
-            key={avatar.id}
-            className="border-border bg-card flex flex-col items-center gap-4 rounded-3xl border-2 p-6 shadow-lg"
-          >
+        {avatars.map((avatar, index) => {
+          const status = uploadStatus[avatar.id];
+          const isUploading = status === "uploading";
+          return (
             <div
-              className="group border-border bg-muted relative h-32 w-32 cursor-pointer overflow-hidden rounded-2xl border-2"
-              onClick={() => fileInputRefs.current[index]?.click()}
+              key={avatar.id}
+              className="border-border bg-card flex flex-col items-center gap-4 rounded-3xl border-2 p-6 shadow-lg"
             >
-              <Image
-                src={avatar.image}
-                alt={avatar.name}
-                fill
-                className="object-cover transition-opacity group-hover:opacity-60"
-                unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
-              />
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
-                <Upload className="text-foreground h-8 w-8" />
+              <div
+                className={`group border-border bg-muted relative h-32 w-32 overflow-hidden rounded-2xl border-2 ${
+                  isUploading ? "cursor-wait" : "cursor-pointer"
+                }`}
+                onClick={() => {
+                  if (!isUploading) fileInputRefs.current[index]?.click();
+                }}
+              >
+                <Image
+                  src={avatar.image}
+                  alt={avatar.name}
+                  fill
+                  className="object-cover transition-opacity group-hover:opacity-60"
+                  unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
+                />
+                {!isUploading && !status && (
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
+                    <Upload className="text-foreground h-8 w-8" />
+                  </div>
+                )}
+                {isUploading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <Loader2 className="h-10 w-10 animate-spin text-white" />
+                  </div>
+                )}
+                {status === "success" && (
+                  <div className="animate-flash-fade absolute inset-0 flex items-center justify-center bg-green-500/70">
+                    <Check className="h-12 w-12 text-white" strokeWidth={3} />
+                  </div>
+                )}
+                {status === "error" && (
+                  <div className="animate-flash-fade absolute inset-0 flex items-center justify-center bg-red-500/70">
+                    <X className="h-12 w-12 text-white" strokeWidth={3} />
+                  </div>
+                )}
+                <input
+                  ref={(element) => {
+                    fileInputRefs.current[index] = element;
+                  }}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={isUploading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      void handleImageUpload(avatar.id, file);
+                    }
+                    event.target.value = "";
+                  }}
+                />
               </div>
               <input
-                ref={(element) => {
-                  fileInputRefs.current[index] = element;
-                }}
-                type="file"
-                accept="image/*"
-                className="hidden"
+                type="text"
+                value={avatar.name}
                 onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) {
-                    void handleImageUpload(avatar.id, file);
-                  }
+                  updateAvatarState(
+                    avatar.id,
+                    event.target.value,
+                    avatar.image,
+                  );
+                  setIsNameDirty(true);
                 }}
+                onBlur={() => {
+                  void persistNamesIfDirty();
+                }}
+                className="border-border bg-background text-foreground focus:border-primary w-full rounded-xl border-2 px-4 py-3 text-center text-lg font-semibold transition-colors outline-none"
+                placeholder="Enter name..."
               />
             </div>
-            <input
-              type="text"
-              value={avatar.name}
-              onChange={(event) => {
-                updateAvatarState(avatar.id, event.target.value, avatar.image);
-                setIsNameDirty(true);
-              }}
-              onBlur={() => {
-                void persistNamesIfDirty();
-              }}
-              className="border-border bg-background text-foreground focus:border-primary w-full rounded-xl border-2 px-4 py-3 text-center text-lg font-semibold transition-colors outline-none"
-              placeholder="Enter name..."
-            />
-          </div>
-        ))}
+          );
+        })}
       </div>
     </main>
   );
