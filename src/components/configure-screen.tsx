@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Loader2, Upload, X } from "lucide-react";
+import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -43,7 +43,7 @@ export function ConfigureScreen() {
         delete next[id];
         return next;
       });
-    }, 1000);
+    }, 2000);
   };
 
   const handleImageUpload = async (id: number, file: File) => {
@@ -182,14 +182,11 @@ export function ConfigureScreen() {
                     <Loader2 className="h-10 w-10 animate-spin text-white" />
                   </div>
                 )}
-                {status === "success" && (
-                  <div className="animate-flash-fade absolute inset-0 flex items-center justify-center bg-green-500/70">
-                    <Check className="h-12 w-12 text-white" strokeWidth={3} />
-                  </div>
-                )}
                 {status === "error" && (
-                  <div className="animate-flash-fade absolute inset-0 flex items-center justify-center bg-red-500/70">
-                    <X className="h-12 w-12 text-white" strokeWidth={3} />
+                  <div className="animate-flash-fade pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="rounded-full bg-white/90 p-2 shadow-lg">
+                      <X className="h-10 w-10 text-red-600" strokeWidth={3} />
+                    </div>
                   </div>
                 )}
                 <input

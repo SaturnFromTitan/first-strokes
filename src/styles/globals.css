@@ -216,5 +216,5 @@
 }
 
 .animate-flash-fade {
-  animation: flash-fade 1s ease-out forwards;
+  animation: flash-fade 2s ease-out forwards;
 }
