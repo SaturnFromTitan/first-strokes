@@ -88,11 +88,11 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
             const isActive = index === activeIndex && !isCompleted;
             const isWiggling = wiggleIndex === index;
 
-            let colorClass = "text-[hsl(var(--game-gray))]";
+            let colorClass = "text-fog";
             if (isCompleted) {
-              colorClass = "text-[hsl(var(--game-green))]";
+              colorClass = "text-mint";
             } else if (isActive) {
-              colorClass = "text-[hsl(var(--game-purple))]";
+              colorClass = "text-primary";
             }
 
             return (
