@@ -1,28 +1,15 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { LoginScreen } from "~/components/login-screen";
-import { LoadingPage } from "~/components/loading-page";
-import { useAuth } from "~/lib/auth-context";
+import { isAuthDisabled } from "~/lib/dev-mode";
+import { getAuthSession } from "~/server/auth-session";
 
-export default function HomePage() {
-  const { user, isLoading, isAuthDisabled } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!isLoading && user && !isAuthDisabled) {
-      router.replace("/home");
+export default async function HomePage() {
+  if (!isAuthDisabled()) {
+    const session = await getAuthSession();
+    if (session?.user) {
+      redirect("/home");
     }
-  }, [user, isLoading, isAuthDisabled, router]);
-
-  if (isLoading) {
-    return <LoadingPage />;
-  }
-
-  if (user && !isAuthDisabled) {
-    return null;
   }
 
   return <LoginScreen />;
