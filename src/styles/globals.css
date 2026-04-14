@@ -41,7 +41,7 @@
   --font-sans:
     var(--font-fredoka), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, monospace;
   /* Map semantic :root variables so Tailwind generates border-*, bg-*, text-* utilities */
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));

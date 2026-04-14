@@ -1,10 +1,11 @@
 import "~/styles/globals.css";
 
 import { type Metadata } from "next";
-import { Fredoka, Geist_Mono } from "next/font/google";
+import { Fredoka } from "next/font/google";
 
 import { BackgroundBlobs } from "~/components/background-blobs";
 import { Providers } from "~/components/providers";
+import { getAuthSession } from "~/server/auth-session";
 
 export const metadata: Metadata = {
   title: "First Strokes - Learn Your Letters!",
@@ -15,24 +16,20 @@ export const metadata: Metadata = {
 const fredoka = Fredoka({
   subsets: ["latin"],
   variable: "--font-fredoka",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-});
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const session = await getAuthSession();
+
   return (
     <html lang="en">
-      <body
-        className={`${fredoka.variable} ${geistMono.variable} font-sans antialiased`}
-      >
+      <body className={`${fredoka.variable} font-sans antialiased`}>
         <BackgroundBlobs />
-        <Providers>{children}</Providers>
+        <Providers session={session}>{children}</Providers>
       </body>
     </html>
   );

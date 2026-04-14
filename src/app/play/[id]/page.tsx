@@ -8,10 +8,8 @@ import { LoadingPage } from "~/components/loading-page";
 import { SuccessScreen } from "~/components/success-screen";
 import { Button } from "~/components/ui/button";
 import { useAvatars } from "~/lib/avatar-context";
-import { useRequireAuth } from "~/hooks/use-require-auth";
 
 export default function PlayAvatarRoute() {
-  const { user, isLoading } = useRequireAuth();
   const { avatars, isLoading: isAvatarsLoading } = useAvatars();
   const router = useRouter();
   const params = useParams();
@@ -20,7 +18,7 @@ export default function PlayAvatarRoute() {
   const avatarId = Number(params.id);
   const avatar = avatars.find((entry) => entry.id === avatarId);
 
-  if (isLoading || isAvatarsLoading || !user) {
+  if (isAvatarsLoading) {
     return <LoadingPage />;
   }
 
