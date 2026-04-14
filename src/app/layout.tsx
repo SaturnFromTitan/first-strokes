@@ -3,6 +3,7 @@ import "~/styles/globals.css";
 import { type Metadata } from "next";
 import { Fredoka, Geist_Mono } from "next/font/google";
 
+import { BackgroundBlobs } from "~/components/background-blobs";
 import { Providers } from "~/components/providers";
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function RootLayout({
       <body
         className={`${fredoka.variable} ${geistMono.variable} font-sans antialiased`}
       >
+        <BackgroundBlobs />
         <Providers>{children}</Providers>
       </body>
     </html>

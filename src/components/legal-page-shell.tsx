@@ -11,7 +11,7 @@ export function LegalPageShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="bg-background min-h-screen px-6 py-12">
+    <main className="min-h-screen px-6 py-12">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/"

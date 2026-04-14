@@ -139,7 +139,7 @@ export function ConfigureScreen() {
   };
 
   return (
-    <main className="bg-background flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
+    <main className="flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
       <div className="relative flex w-full max-w-3xl items-center justify-center">
         <Button
           variant="secondary"

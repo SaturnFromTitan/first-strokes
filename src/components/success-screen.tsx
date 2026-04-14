@@ -117,7 +117,7 @@ export function SuccessScreen({
   }, []);
 
   return (
-    <main className="bg-background relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden p-6 select-none">
+    <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden p-6 select-none">
       <audio src="/assets/sounds/barking-puppy.mp3" autoPlay />
       <CelebrationEffects confetti={confetti} sparkles={sparkles} />
 

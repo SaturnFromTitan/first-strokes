@@ -67,7 +67,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
   }, [isRumbling]);
 
   return (
-    <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-10 p-6 select-none">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-10 p-6 select-none">
       <div
         className={`flex flex-col items-center justify-center gap-10 ${isRumbling ? "animate-rumble" : ""}`}
       >
@@ -88,7 +88,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
             const isActive = index === activeIndex && !isCompleted;
             const isWiggling = wiggleIndex === index;
 
-            let colorClass = "text-fog";
+            let colorClass = "text-ink/30";
             if (isCompleted) {
               colorClass = "text-mint";
             } else if (isActive) {

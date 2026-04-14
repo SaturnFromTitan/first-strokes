@@ -34,7 +34,7 @@ export function LoginScreen() {
   const { signInWithGoogle, isAuthDisabled } = useAuth();
 
   return (
-    <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-6 p-6">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
       <div className="animate-float relative h-48 w-48 md:h-64 md:w-64">
         <Image
           src="/assets/images/mascot.webp"

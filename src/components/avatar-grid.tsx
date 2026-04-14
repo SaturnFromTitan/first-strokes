@@ -16,7 +16,7 @@ export function AvatarGrid() {
   }
 
   return (
-    <main className="bg-background flex min-h-screen flex-col items-center gap-8 p-6">
+    <main className="flex min-h-screen flex-col items-center gap-8 p-6">
       <div className="flex w-full max-w-3xl items-center justify-between">
         <button
           onClick={() => router.push("/home")}

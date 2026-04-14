@@ -12,7 +12,7 @@ export function HomeScreen() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
-    <main className="bg-background relative flex min-h-screen flex-col items-center justify-center gap-10 p-6">
+    <main className="relative flex min-h-screen flex-col items-center justify-center gap-10 p-6">
       <button
         type="button"
         aria-label="Open settings"
