@@ -98,6 +98,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
             return (
               <span
                 key={`${letter}-${index}`}
+                aria-label={`${letter}${isCompleted ? ", completed" : isActive ? ", next" : ""}`}
                 className={`inline-block text-5xl font-bold transition-all duration-300 sm:text-7xl md:text-8xl ${colorClass} ${
                   isWiggling ? "animate-wiggle" : ""
                 } ${isCompleted ? "animate-pop-in" : ""} ${
@@ -109,12 +110,6 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
             );
           })}
         </div>
-
-        <p className="text-muted-foreground text-lg font-medium">
-          {activeIndex < letters.length
-            ? `Press the letter "${letters[activeIndex]}" on your keyboard`
-            : "Great job!"}
-        </p>
       </div>
     </main>
   );
