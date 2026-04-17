@@ -62,6 +62,104 @@ The purple monkey is the brand's face. Give it a name (suggested: **Momo**) and 
   - **Empty states:** holds a sign with a relevant icon.
 - **Never:** angry, disappointed, or lecturing. Momo's worst expression is a mild "oops".
 
+### 2.4 Mascot variant art spec (for the artist)
+
+This section is a self-contained brief. A designer should be able to produce all six variants from this alone.
+
+#### Shared constraints (apply to every variant)
+
+**Format & canvas**
+- 1024×1024 px PNG with transparency (source) → WebP for the repo.
+- Character contained within a centered 900×900 safe area so corner-anchored UI placements never clip.
+
+**Character consistency**
+- **Same Momo across all frames.** Head size, body proportions, ear position, eye spacing, fur-tuft silhouette, belly-patch shape identical. Flipping between any two frames should read as "the monkey moved", not "a different monkey".
+- **Camera:** straight-on front view, eye-level. No dramatic perspective shifts.
+- **Scale:** character occupies ~70–80% of canvas height. No variant noticeably bigger or smaller.
+- **Baseline:** character's feet (or keyboard-bottom) sit at y ≈ 880 in all frames. Keeps corner placements stable when variants swap in the UI.
+
+**Keyboard rule**
+- Every variant includes the rainbow keyboard at the bottom of the frame as a ground-plane element. Momo sits/stands behind it. Keyboard stays same size, same position, same angle across all variants — it is the visual anchor.
+- Exception: `dance` may shrink or tilt the keyboard playfully at Momo's feet, since success is the one screen where Momo celebrates freely.
+- The keyboard is always part of the static image. CSS animation moves the **entire image** (Momo + keyboard together) — the keyboard never stays fixed while Momo moves independently.
+
+**Palette**
+- Body purple: `hsl(262 60% 55%)` ≈ `#8B5CBF`
+- Lighter fur / cheek blush / belly patch: `hsl(262 70% 92%)` ≈ `#E6DAF4`
+- Eyes / outlines: `hsl(248 35% 22%)` ≈ `#25244C` — **never pure black**
+- Mouth / inner ear / shading: darker purple `hsl(262 50% 40%)` ≈ `#604490`
+- Optional accent (one per frame max): sunshine `#FFC13D` or mint `#5BC79A`
+- **No red anywhere** — not on tongue, cheeks, or keyboard. Coral is reserved for UI error feedback only.
+- **Max 4 hues per frame** (purple body + cream/white highlights + ink features + at most one accent).
+
+**Expression rules**
+- Eyes: big, warm, filled-circle pupils with catch-light in top-left.
+- No angry, sad, disappointed, or lecturing expression ever. Worst = mild playful "oops".
+- No text, letters, speech bubbles, or numbers on the mascot (kid-facing = wordless). Exception: the "+" on the sign variant's placard.
+
+**Style match**
+- Match fur texture, eye shape, and smile curve of existing `public/assets/images/mascot.webp`. If redrawn from scratch, update the login hero to match so the brand stays coherent.
+
+---
+
+#### Variant 1: `idle`
+
+**Filename:** `public/assets/images/mascot/idle.webp`
+**Used in:** home screen (corner), game screen (corner), login (hero).
+**Pose:** Momo sits behind the keyboard. Both hands rest gently on the keyboard's top edge — relaxed, not wrapped around it (hands must look like they could lift off, so swapping to other variants doesn't create an "arm untangling" visual hiccup). Slight lean forward, shoulders relaxed.
+**Face:** Soft closed-mouth smile. Eyes open, looking at viewer. Ears relaxed.
+**Emotional register:** "I'm here with you, no pressure."
+**CSS animation applied:** `animate-float` — gentle 10 px vertical bob, 3 s loop. Art is static; motion is code.
+
+#### Variant 2: `wave`
+
+**Filename:** `public/assets/images/mascot/wave.webp`
+**Used in:** home screen on load (one-shot, then switches to idle).
+**Pose:** Same baseline as idle (keyboard at bottom, body behind it). **Right hand raised high, palm open, fingers slightly splayed, waving.** Left hand still resting on keyboard. Slight head tilt toward raised hand.
+**Face:** Bigger open-mouth smile, tongue visible (purple-dark `#604490`, not red). Eyes squinted-happy or wide-friendly — artist's choice, must read as warm greeting.
+**Emotional register:** "Hi! Glad you're back!"
+**CSS animation applied:** one-shot `animate-wiggle` (0.5 s rotate wobble) + scale-in on the whole image. The wave "motion" is implied by the raised-hand pose; CSS doesn't animate the hand separately.
+**Watch out:** raised hand adds height — keep inside 900×900 safe area.
+
+#### Variant 3: `bounce`
+
+**Filename:** `public/assets/images/mascot/bounce.webp`
+**Used in:** game screen, flashed briefly (~600 ms) on each correct letter press, then reverts to idle.
+**Pose:** Momo mid-celebration behind the keyboard. **Both arms up, elbows bent, hands open in a small "yay" gesture** either side of the head. Momo's body can lean back slightly to sell excitement. Ears lifted. **Keyboard stays in its usual position** — Momo's hands have simply lifted off it. (The whole image, keyboard included, will be scaled by the CSS bounce animation together.)
+**Face:** Wide open-mouth smile, tongue visible, eyes closed in happy squint or wide with big highlights. Cheek blush at `#E6DAF4`.
+**Emotional register:** "You got it!"
+**CSS animation applied:** `animate-bounce-in` — the entire image (Momo + keyboard as one unit) scales from 0.3 → 1.05 → 0.9 → 1 over 0.6 s. This is what creates the "bounce" — the static image itself doesn't need to show vertical displacement.
+**Watch out:** this variant is only visible for ~600 ms at game-corner size (96 px). The celebratory pose must read instantly even at thumbnail scale — no subtlety.
+
+#### Variant 4: `eye-cover`
+
+**Filename:** `public/assets/images/mascot/eye-cover.webp`
+**Used in:** game screen on wrong keystroke, shown briefly (~500 ms), then reverts to idle.
+**Pose:** Same baseline as idle (keyboard at bottom). **Both hands raised and loosely covering the eyes**, fingers slightly splayed so **one eye peeks through a gap** (keeps Momo visible and non-threatening). Shoulders scrunched up a tiny bit. Hands have lifted off keyboard.
+**Face:** Small rounded "o" mouth or tiny sideways smile. The visible peeking eye has a raised brow — curious, not scared. **No frown. No tears. No furrowed brows.**
+**Emotional register:** "Oopsie!" — think peekaboo, not disappointment. §3 pillar 5 ("forgiveness by default") hinges on this frame.
+**CSS animation applied:** Fade in, hold ~400 ms, fade out. No bouncing or shaking.
+**Watch out:** hardest variant to nail emotionally. If it drifts toward "sad" or "scolding", the brand pillar breaks. Err goofy/playful over apologetic.
+
+#### Variant 5: `dance`
+
+**Filename:** `public/assets/images/mascot/dance.webp`
+**Used in:** success screen, loops continuously while confetti falls.
+**Pose:** Momo dancing — knees bent, body twisted slightly, **one arm up, one arm out to the side**. Keyboard may be shrunk and tilted playfully at Momo's feet (this is the one frame where keyboard can break its usual static position — Momo is celebrating, not typing).
+**Face:** Biggest smile of the set. Open mouth, tongue, closed-squint happy eyes. Optional: one tiny sparkle accent (sunshine `#FFC13D` OR mint `#5BC79A`, not both — confetti in the UI adds its own colors).
+**Emotional register:** "We did it!!"
+**CSS animation applied:** `mascot-dance` keyframe — rotate ±6° + scale 1 ↔ 1.05, 1.2 s loop. Ensure center of mass is over baseline so rotation doesn't make character look like it's tipping over.
+
+#### Variant 6: `sign`
+
+**Filename:** `public/assets/images/mascot/sign.webp`
+**Used in:** configure screen, empty avatar tiles (§7.4).
+**Pose:** Momo in baseline stance behind keyboard. Instead of resting hands on keyboard, **both hands hold up a small rounded placard in front of chest**. Placard: white (`#FFFFFF`) rounded square (~320×320 px within frame, corners matching §6 card radius ~2 rem), bordered in ink (`#25244C`) at 2 px, with a large centered ink "+" glyph.
+**Face:** Inquisitive, eyebrows slightly raised, small closed smile. Optional head tilt.
+**Emotional register:** "Want to add someone?"
+**CSS animation applied:** `animate-float` (same as idle).
+**Watch out:** the "+" is the one exception to "no text on mascot" — it's a universal icon. Keep it bold, centered, ink-only. Don't theme the placard purple; it should read as a held UI element distinct from Momo's body.
+
 ---
 
 ## 3. Design Principles (Northstar)
