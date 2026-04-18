@@ -125,7 +125,7 @@ export function SuccessScreen({
       <Button
         onClick={onHome}
         aria-label="Play Again"
-        className="animate-bounce-in z-10 h-16 min-h-0 w-16 rounded-full p-0 md:h-20 md:min-h-0 md:w-20"
+        className="z-10 h-16 min-h-0 w-16 rounded-full p-0 md:h-20 md:min-h-0 md:w-20"
       >
         <Home className="h-8 w-8" />
       </Button>
