@@ -246,6 +246,10 @@
   animation: wiggle 0.5s ease-in-out;
 }
 
+.animate-wiggle-loop {
+  animation: wiggle 0.5s ease-in-out infinite;
+}
+
 .animate-rumble {
   animation: rumble 0.2s ease-in-out;
 }

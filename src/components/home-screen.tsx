@@ -2,22 +2,23 @@
 
 import { Play, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Mascot } from "~/components/mascot";
 import { SettingsModal } from "~/components/settings-modal";
 import { Button } from "~/components/ui/button";
 
-const WAVE_DURATION = 500;
-const WAVE_INTERVAL = 20_000;
+const WAVE_DURATION = 900;
+const IDLE_WAVE_DELAY = 10_000;
 
 export function HomeScreen() {
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [waving, setWaving] = useState(false);
   const wavingRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const triggerWave = () => {
+  const triggerWave = useCallback(() => {
     if (wavingRef.current) return;
     wavingRef.current = true;
     setWaving(true);
@@ -25,17 +26,28 @@ export function HomeScreen() {
       wavingRef.current = false;
       setWaving(false);
     }, WAVE_DURATION);
-  };
+  }, []);
 
-  // Wave after 1s on load, then every 20s
+  const resetIdleTimer = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      triggerWave();
+      // After auto-wave finishes, start next idle timer
+      setTimeout(() => resetIdleTimer(), WAVE_DURATION);
+    }, IDLE_WAVE_DELAY);
+  }, [triggerWave]);
+
+  // First wave after 1s, then start idle timer
   useEffect(() => {
-    const initial = setTimeout(triggerWave, 1000);
-    const id = setInterval(triggerWave, WAVE_INTERVAL + 1000);
+    const initial = setTimeout(() => {
+      triggerWave();
+      setTimeout(() => resetIdleTimer(), WAVE_DURATION);
+    }, 1000);
     return () => {
       clearTimeout(initial);
-      clearInterval(id);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [triggerWave, resetIdleTimer]);
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 p-6">
@@ -49,17 +61,11 @@ export function HomeScreen() {
       </button>
 
       <div className="flex flex-col items-center gap-6">
-        <div
-          onMouseEnter={triggerWave}
-          onClick={triggerWave}
-          className="cursor-pointer"
-        >
-          <Mascot
-            variant={waving ? "wave" : "idle"}
-            size="h-48 w-48 md:h-64 md:w-64"
-            animation={waving ? "animate-wiggle" : "animate-float"}
-          />
-        </div>
+        <Mascot
+          variant={waving ? "wave" : "idle"}
+          size="h-48 w-48 md:h-64 md:w-64"
+          animation={waving ? "animate-wiggle-loop" : "animate-float"}
+        />
 
         <Button
           onClick={() => router.push("/play")}
