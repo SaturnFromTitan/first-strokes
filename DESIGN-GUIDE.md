@@ -348,7 +348,7 @@ All sounds should be soft, short (<400ms), and toggleable via a persistent icon 
 | Correct letter | Soft wooden "ding" or marimba note, pitch rising with progress |
 | Wrong letter | Gentle "boop" — never buzzer-like |
 | Button press | Subtle "tap" |
-| Success screen | Short celebratory jingle + existing puppy bark |
+| Success screen | Short celebratory jingle _(sound TBD — puppy bark removed)_ |
 | Screen transition | Optional whoosh |
 
 Sound defaults to **on** on first run, but state persists in localStorage after.

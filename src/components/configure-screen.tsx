@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { LoadingPage } from "~/components/loading-page";
+import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 import { useAvatars } from "~/lib/avatar-context";
 import { useAuth } from "~/lib/auth-context";
@@ -145,10 +146,10 @@ export function ConfigureScreen() {
           variant="secondary"
           onClick={() => void handleBack()}
           disabled={isSavingNames}
-          className="absolute left-0 min-h-14 px-5 py-3 text-base md:min-h-14"
+          aria-label="Home"
+          className="absolute left-0 min-h-14 min-w-14 p-3"
         >
           <ArrowLeft className="h-5 w-5" />
-          Home
         </Button>
         <h1 className="text-primary text-3xl font-bold md:text-4xl">
           Configure Friends!
@@ -166,6 +167,7 @@ export function ConfigureScreen() {
         {avatars.map((avatar, index) => {
           const status = uploadStatus[avatar.id];
           const isUploading = status === "uploading";
+          const isDefault = avatar.image.startsWith("/assets/images/avatars/");
           return (
             <div
               key={avatar.id}
@@ -208,21 +210,30 @@ export function ConfigureScreen() {
                   if (file) void handleImageUpload(avatar.id, file);
                 }}
               >
-                <Image
-                  src={avatar.image}
-                  alt={avatar.name}
-                  fill
-                  className="object-cover transition-opacity group-hover:opacity-60"
-                  unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
-                  onLoad={() => {
-                    setUploadStatus((prev) => {
-                      if (prev[avatar.id] !== "uploading") return prev;
-                      const next = { ...prev };
-                      delete next[avatar.id];
-                      return next;
-                    });
-                  }}
-                />
+                {isDefault ? (
+                  <Mascot
+                    variant="sign"
+                    size="h-full w-full"
+                    animation="animate-float"
+                    className="p-2"
+                  />
+                ) : (
+                  <Image
+                    src={avatar.image}
+                    alt={avatar.name}
+                    fill
+                    className="object-cover transition-opacity group-hover:opacity-60"
+                    unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
+                    onLoad={() => {
+                      setUploadStatus((prev) => {
+                        if (prev[avatar.id] !== "uploading") return prev;
+                        const next = { ...prev };
+                        delete next[avatar.id];
+                        return next;
+                      });
+                    }}
+                  />
+                )}
                 {!isUploading && !status && (
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
                     <Upload className="text-foreground h-8 w-8" />

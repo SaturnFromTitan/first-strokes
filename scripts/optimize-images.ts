@@ -17,13 +17,27 @@ interface ImageTask {
 function collectTasks(): ImageTask[] {
   const tasks: ImageTask[] = [];
 
-  // Mascot & logo — 512px wide
-  for (const name of ['mascot', 'logo']) {
-    const srcFile = fs.readdirSync(SOURCE_DIR).find((f) => f.startsWith(name));
-    if (srcFile) {
+  // Logo — 512px wide
+  const logoFile = fs.readdirSync(SOURCE_DIR).find((f) => f.startsWith('logo'));
+  if (logoFile) {
+    tasks.push({
+      src: path.join(SOURCE_DIR, logoFile),
+      dest: path.join(OUTPUT_DIR, 'logo.webp'),
+      width: 512,
+    });
+  }
+
+  // Mascot variants — 512px wide
+  const mascotDir = path.join(SOURCE_DIR, 'mascot');
+  if (fs.existsSync(mascotDir)) {
+    for (const file of fs.readdirSync(mascotDir)) {
+      const ext = path.extname(file);
+      const base = path.basename(file, ext);
+      // Strip leading number prefix (e.g. "1-idle" → "idle")
+      const variant = base.replace(/^\d+-/, '');
       tasks.push({
-        src: path.join(SOURCE_DIR, srcFile),
-        dest: path.join(OUTPUT_DIR, `${name}.webp`),
+        src: path.join(mascotDir, file),
+        dest: path.join(OUTPUT_DIR, 'mascot', `${variant}.webp`),
         width: 512,
       });
     }

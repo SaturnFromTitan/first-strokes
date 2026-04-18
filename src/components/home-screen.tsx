@@ -2,17 +2,40 @@
 
 import { Play, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Mascot } from "~/components/mascot";
 import { SettingsModal } from "~/components/settings-modal";
 import { Button } from "~/components/ui/button";
+
+const WAVE_DURATION = 500;
+const WAVE_INTERVAL = 20_000;
 
 export function HomeScreen() {
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [waving, setWaving] = useState(false);
+  const wavingRef = useRef(false);
+
+  const triggerWave = () => {
+    if (wavingRef.current) return;
+    wavingRef.current = true;
+    setWaving(true);
+    setTimeout(() => {
+      wavingRef.current = false;
+      setWaving(false);
+    }, WAVE_DURATION);
+  };
+
+  // Wave on load + every 20s when idle
+  useEffect(() => {
+    triggerWave();
+    const id = setInterval(triggerWave, WAVE_INTERVAL);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center gap-10 p-6">
+    <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 p-6">
       <button
         type="button"
         aria-label="Open settings"
@@ -22,19 +45,27 @@ export function HomeScreen() {
         <Settings className="h-6 w-6" />
       </button>
 
-      <div className="flex flex-col items-center gap-3">
-        <h1 className="animate-float text-primary text-5xl font-bold tracking-tight md:text-7xl">
-          First Strokes
-        </h1>
-      </div>
+      <div className="flex flex-col items-center gap-6">
+        <div
+          onMouseEnter={triggerWave}
+          onClick={triggerWave}
+          className="cursor-pointer"
+        >
+          <Mascot
+            variant={waving ? "wave" : "idle"}
+            size="h-48 w-48 md:h-64 md:w-64"
+            animation={waving ? "animate-wiggle" : "animate-float"}
+          />
+        </div>
 
-      <Button
-        onClick={() => router.push("/play")}
-        className="flex-col gap-4 rounded-[2rem] px-16 py-10 text-3xl md:px-24 md:py-14 md:text-4xl"
-      >
-        <Play className="h-16 w-16 md:h-20 md:w-20" />
-        <span>Play</span>
-      </Button>
+        <Button
+          onClick={() => router.push("/play")}
+          aria-label="Play"
+          className="h-20 min-h-0 w-20 rounded-full p-0 md:h-24 md:min-h-0 md:w-24"
+        >
+          <Play className="h-10 w-10 md:h-12 md:w-12" />
+        </Button>
+      </div>
 
       <SettingsModal
         open={settingsOpen}

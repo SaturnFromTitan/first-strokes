@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
+import { Mascot } from "~/components/mascot";
+import type { MascotVariant } from "~/components/mascot";
 import type { Avatar } from "~/lib/avatar-context";
 
 interface LetterGameProps {
@@ -18,6 +20,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
   );
   const [wiggleIndex, setWiggleIndex] = useState<number | null>(null);
   const [isRumbling, setIsRumbling] = useState(false);
+  const [mascotVariant, setMascotVariant] = useState<MascotVariant>("idle");
 
   const handleKeyPress = useCallback(
     (event: KeyboardEvent) => {
@@ -33,6 +36,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
         nextCompleted[activeIndex] = true;
         setCompletedLetters(nextCompleted);
         setWiggleIndex(activeIndex);
+        setMascotVariant("bounce");
 
         const nextIndex = activeIndex + 1;
         if (nextIndex >= letters.length) {
@@ -43,6 +47,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
       } else {
         setIsRumbling(false);
         setTimeout(() => setIsRumbling(true), 0);
+        setMascotVariant("eye-cover");
       }
     },
     [activeIndex, letters, completedLetters, onComplete],
@@ -66,12 +71,19 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
     return () => clearTimeout(id);
   }, [isRumbling]);
 
+  useEffect(() => {
+    if (mascotVariant === "idle") return;
+    const duration = mascotVariant === "bounce" ? 600 : 500;
+    const id = setTimeout(() => setMascotVariant("idle"), duration);
+    return () => clearTimeout(id);
+  }, [mascotVariant]);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-10 p-6 select-none">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6 select-none">
       <div
-        className={`flex flex-col items-center justify-center gap-10 ${isRumbling ? "animate-rumble" : ""}`}
+        className={`flex flex-col items-center justify-center gap-8 ${isRumbling ? "animate-rumble" : ""}`}
       >
-        <div className="border-primary bg-card relative h-40 w-40 overflow-hidden rounded-3xl border-4 shadow-xl sm:h-52 sm:w-52">
+        <div className="border-primary bg-card relative h-44 w-44 overflow-hidden rounded-3xl border-4 shadow-xl sm:h-56 sm:w-56">
           <Image
             src={avatar.image}
             alt={avatar.name}
@@ -110,6 +122,18 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
             );
           })}
         </div>
+
+        <Mascot
+          variant={mascotVariant}
+          size="h-28 w-28 md:h-40 md:w-40"
+          animation={
+            mascotVariant === "bounce"
+              ? "animate-bounce-in"
+              : mascotVariant === "idle"
+                ? "animate-float"
+                : ""
+          }
+        />
       </div>
     </main>
   );
