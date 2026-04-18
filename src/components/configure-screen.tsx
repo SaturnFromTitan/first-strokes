@@ -7,7 +7,6 @@ import { useRef, useState } from "react";
 
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
-import { Button } from "~/components/ui/button";
 import { useAvatars } from "~/lib/avatar-context";
 import { useAuth } from "~/lib/auth-context";
 import { processAvatarImageClient } from "~/lib/client-image-processing";
@@ -140,21 +139,18 @@ export function ConfigureScreen() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
-      <div className="relative flex w-full max-w-3xl items-center justify-center">
-        <Button
-          variant="secondary"
-          onClick={() => void handleBack()}
-          disabled={isSavingNames}
-          aria-label="Home"
-          className="absolute left-0 min-h-14 min-w-14 p-3"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="text-primary text-3xl font-bold md:text-4xl">
-          Configure Friends!
-        </h1>
-      </div>
+    <main className="relative flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
+      <button
+        onClick={() => void handleBack()}
+        disabled={isSavingNames}
+        aria-label="Home"
+        className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </button>
+      <h1 className="text-primary text-3xl font-bold md:text-4xl">
+        Configure Friends!
+      </h1>
       <div className="w-full max-w-3xl">
         <p className="text-muted-foreground text-center text-base leading-relaxed font-medium text-balance md:text-lg">
           Please upload pictures of family members, friends or stuffed animals
