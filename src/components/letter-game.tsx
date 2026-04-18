@@ -84,14 +84,23 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
         className={`flex flex-col items-center justify-center gap-8 ${isRumbling ? "animate-rumble" : ""}`}
       >
         <div className="border-primary bg-card relative h-48 w-48 overflow-hidden rounded-3xl border-4 shadow-xl sm:h-60 sm:w-60">
-          <Image
-            src={avatar.image}
-            alt={avatar.name}
-            fill
-            className="object-cover"
-            unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
-            priority
-          />
+          {avatar.image ? (
+            <Image
+              src={avatar.image}
+              alt={avatar.name}
+              fill
+              className="object-cover"
+              unoptimized
+              priority
+            />
+          ) : (
+            <Mascot
+              variant="sign"
+              size="h-full w-full"
+              className="p-4"
+              priority
+            />
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">

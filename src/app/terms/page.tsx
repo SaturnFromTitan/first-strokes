@@ -25,8 +25,8 @@ export default function TermsOfServicePage() {
         <h2>Description of Service</h2>
         <p>
           First Strokes is a free letter-learning game designed for young
-          children. Parents and guardians create accounts, configure avatars,
-          and set up the experience for their children to practice letter
+          children. Parents and guardians create accounts, configuration, and
+          set up the experience for their children to practice letter
           recognition and typing.
         </p>
       </section>
@@ -44,7 +44,7 @@ export default function TermsOfServicePage() {
       <section>
         <h2>User Content</h2>
         <p>
-          You may upload avatar images and configure names for use within the
+          You may upload friend images and configure names for use within the
           app. You retain ownership of any content you upload. By uploading
           content, you grant us a limited license to store and display it within
           the app for the purpose of providing the service to you.
