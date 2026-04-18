@@ -58,21 +58,15 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
     void loadAvatars();
   }, [user, authLoading]);
 
-  // Preload all avatar and reward images as soon as the user is authenticated
-  // and avatars are fetched. This populates the browser cache before the user
-  // navigates to /play, /configure, or completes a game.
+  // Preload avatar images as soon as the user is authenticated and avatars are
+  // fetched. This populates the browser cache before the user navigates to
+  // /play or /configure.
   useEffect(() => {
     if (avatars.length === 0) return;
 
     for (const avatar of avatars) {
       const img = new window.Image();
       img.src = avatar.image;
-    }
-
-    const REWARD_COUNT = 6;
-    for (let i = 0; i < REWARD_COUNT; i++) {
-      const img = new window.Image();
-      img.src = `/assets/images/rewards/${i}.webp`;
     }
   }, [avatars]);
 

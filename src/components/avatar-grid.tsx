@@ -16,32 +16,23 @@ export function AvatarGrid() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center gap-8 p-6">
-      <div className="flex w-full max-w-3xl items-center justify-between">
-        <button
-          onClick={() => router.push("/home")}
-          className="border-border bg-card text-card-foreground flex items-center gap-2 rounded-2xl border-2 px-5 py-3 text-base font-semibold shadow transition-all hover:scale-105 active:scale-95"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          Home
-        </button>
-        <h1 className="text-primary text-3xl font-bold md:text-4xl">
-          Choose a Friend!
-        </h1>
-        <div className="w-20" />
-      </div>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">
+      <button
+        onClick={() => router.push("/home")}
+        aria-label="Home"
+        className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </button>
 
-      <div className="grid w-full max-w-2xl grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-10">
-        {avatars.map((avatar, index) => (
-          <div
+      <div className="grid w-full max-w-3xl grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8">
+        {avatars.map((avatar) => (
+          <button
             key={avatar.id}
-            className="animate-pop-in"
-            style={{ animationDelay: `${index * 0.1}s` }}
+            onClick={() => router.push(`/play/${avatar.id}`)}
+            className="flex flex-col items-center gap-3 transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
-            <button
-              onClick={() => router.push(`/play/${avatar.id}`)}
-              className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-110 hover:rotate-2 hover:shadow-xl active:scale-95"
-            >
+            <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">
               <Image
                 src={avatar.image}
                 alt={avatar.name}
@@ -49,8 +40,8 @@ export function AvatarGrid() {
                 className="object-cover"
                 unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
               />
-            </button>
-          </div>
+            </div>
+          </button>
         ))}
       </div>
     </main>

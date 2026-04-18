@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
-
 import { LegalLinks } from "~/components/legal-links";
+import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 import { useAuth } from "~/lib/auth-context";
 import { KeyRound } from "lucide-react";
@@ -35,16 +34,12 @@ export function LoginScreen() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
-      <div className="animate-float relative h-48 w-48 md:h-64 md:w-64">
-        <Image
-          src="/assets/images/mascot.webp"
-          alt="Friendly purple monkey mascot"
-          fill
-          sizes="(min-width: 768px) 256px, 192px"
-          className="rounded-3xl object-contain"
-          priority
-        />
-      </div>
+      <Mascot
+        variant="idle"
+        size="h-48 w-48 md:h-64 md:w-64"
+        animation="animate-float"
+        priority
+      />
 
       <div className="flex flex-col items-center gap-3">
         <h1 className="text-primary text-5xl font-bold tracking-tight md:text-7xl">

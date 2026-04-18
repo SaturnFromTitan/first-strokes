@@ -1,9 +1,9 @@
 "use client";
 
 import { Home } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 
+import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 
 interface SuccessScreenProps {
@@ -52,8 +52,6 @@ function generateSparkles(): SparklePiece[] {
     top: 15 + Math.random() * 70,
   }));
 }
-
-const REWARD_COUNT = 6;
 
 function CelebrationEffects({
   confetti,
@@ -108,38 +106,28 @@ export function SuccessScreen({
 }: SuccessScreenProps) {
   const [confetti, setConfetti] = useState<ConfettiPiece[]>([]);
   const [sparkles, setSparkles] = useState<SparklePiece[]>([]);
-  const [rewardId, setRewardId] = useState(0);
 
   useEffect(() => {
     setConfetti(generateConfetti());
     setSparkles(generateSparkles());
-    setRewardId(Math.floor(Math.random() * REWARD_COUNT));
   }, []);
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden p-6 select-none">
-      <audio src="/assets/sounds/barking-puppy.mp3" autoPlay />
       <CelebrationEffects confetti={confetti} sparkles={sparkles} />
 
-      <div className="animate-bounce-in border-primary bg-card relative h-56 w-56 overflow-hidden rounded-3xl border-4 shadow-2xl sm:h-72 sm:w-72">
-        <Image
-          src={`/assets/images/rewards/${rewardId}.webp`}
-          alt="A happy little puppy celebrating your success"
-          fill
-          sizes="(min-width: 640px) 288px, 224px"
-          className="object-cover"
-        />
-      </div>
+      <Mascot
+        variant="dance"
+        size="h-56 w-56 sm:h-72 sm:w-72"
+        animation="animate-mascot-dance"
+      />
 
-      <div className="animate-bounce-in flex flex-col items-center gap-4">
-        <h1 className="text-primary text-center text-4xl font-bold text-balance sm:text-6xl">
-          Amazing Job!
-        </h1>
-      </div>
-
-      <Button onClick={onHome} className="animate-bounce-in z-10 text-xl">
-        <Home className="h-6 w-6" />
-        Play Again
+      <Button
+        onClick={onHome}
+        aria-label="Play Again"
+        className="z-10 h-16 min-h-0 w-16 rounded-full p-0 md:h-20 md:min-h-0 md:w-20"
+      >
+        <Home className="h-8 w-8" />
       </Button>
     </main>
   );

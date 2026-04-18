@@ -13,7 +13,7 @@ What already works and should be preserved:
 - **Primary purple** (`hsl(262 60% 55%)`) — ownable, warm, distinctive. Keep.
 - **Mascot** — the purple monkey hugging a keyboard is on-brand, memorable, and ties directly to the product's purpose (typing). Keep and elevate.
 - **Fredoka** typeface — rounded, friendly, readable. Keep.
-- **Motion vocabulary** — float, wiggle, pop-in, bounce, confetti, sparkle. Keep these primitives.
+- **Motion vocabulary** — float, wiggle, pop-in, confetti, sparkle. Keep these primitives.
 
 What needs to change:
 
@@ -55,11 +55,12 @@ The purple monkey is the brand's face. Give it a name (suggested: **Momo**) and 
 
 - **Role:** co-player, not teacher. Momo sits *with* the child, not in front of them.
 - **Appearances:**
-  - **Login:** large hero, floating animation. (current — keep.)
-  - **Home:** peeks from the corner, waves on load.
-  - **Game:** small idle animation in the corner; bounces when a letter is correct; covers eyes gently on a wrong key (no frown, no sad face).
-  - **Success:** dances with confetti.
-  - **Empty states:** holds a sign with a relevant icon.
+  - **Login:** large hero, floating animation.
+  - **Home:** center stage above Play button. Waves on load and every ~10 s idle, with looping wiggle animation (0.9 s).
+  - **Game:** below the letters. Idle float; swaps to `cheer` on correct key (~600 ms), `peek` on wrong key (~500 ms), then back to idle.
+  - **Success:** center stage, dancing continuously (`mascot-dance` keyframe) with confetti + sparkles.
+  - **Configure:** `sign` variant shown on avatar tiles that still have default placeholder images.
+  - **Avatar grid:** not present (kid chooses a friend, Momo waits).
 - **Never:** angry, disappointed, or lecturing. Momo's worst expression is a mild "oops".
 
 ### 2.4 Mascot variant art spec (for the artist)
@@ -98,14 +99,14 @@ This section is a self-contained brief. A designer should be able to produce all
 - No text, letters, speech bubbles, or numbers on the mascot (kid-facing = wordless). Exception: the "+" on the sign variant's placard.
 
 **Style match**
-- Match fur texture, eye shape, and smile curve of existing `public/assets/images/mascot.webp`. If redrawn from scratch, update the login hero to match so the brand stays coherent.
+- All variants must read as the same character. If redrawn from scratch, update all six variants together so the brand stays coherent.
 
 ---
 
 #### Variant 1: `idle`
 
 **Filename:** `public/assets/images/mascot/idle.webp`
-**Used in:** home screen (corner), game screen (corner), login (hero).
+**Used in:** home screen (hero, between waves), game screen (below letters, default state), login (hero).
 **Pose:** Momo sits behind the keyboard. Both hands rest gently on the keyboard's top edge — relaxed, not wrapped around it (hands must look like they could lift off, so swapping to other variants doesn't create an "arm untangling" visual hiccup). Slight lean forward, shoulders relaxed.
 **Face:** Soft closed-mouth smile. Eyes open, looking at viewer. Ears relaxed.
 **Emotional register:** "I'm here with you, no pressure."
@@ -114,26 +115,26 @@ This section is a self-contained brief. A designer should be able to produce all
 #### Variant 2: `wave`
 
 **Filename:** `public/assets/images/mascot/wave.webp`
-**Used in:** home screen on load (one-shot, then switches to idle).
+**Used in:** home screen (on load + every ~10 s idle).
 **Pose:** Same baseline as idle (keyboard at bottom, body behind it). **Right hand raised high, palm open, fingers slightly splayed, waving.** Left hand still resting on keyboard. Slight head tilt toward raised hand.
 **Face:** Bigger open-mouth smile, tongue visible (purple-dark `#604490`, not red). Eyes squinted-happy or wide-friendly — artist's choice, must read as warm greeting.
 **Emotional register:** "Hi! Glad you're back!"
-**CSS animation applied:** one-shot `animate-wiggle` (0.5 s rotate wobble) + scale-in on the whole image. The wave "motion" is implied by the raised-hand pose; CSS doesn't animate the hand separately.
+**CSS animation applied:** `animate-wiggle-loop` (0.5 s rotate wobble, looping) for ~0.9 s, then reverts to idle. The wave "motion" is implied by the raised-hand pose; CSS doesn't animate the hand separately.
 **Watch out:** raised hand adds height — keep inside 900×900 safe area.
 
-#### Variant 3: `bounce`
+#### Variant 3: `cheer`
 
-**Filename:** `public/assets/images/mascot/bounce.webp`
-**Used in:** game screen, flashed briefly (~600 ms) on each correct letter press, then reverts to idle.
-**Pose:** Momo mid-celebration behind the keyboard. **Both arms up, elbows bent, hands open in a small "yay" gesture** either side of the head. Momo's body can lean back slightly to sell excitement. Ears lifted. **Keyboard stays in its usual position** — Momo's hands have simply lifted off it. (The whole image, keyboard included, will be scaled by the CSS bounce animation together.)
+**Filename:** `public/assets/images/mascot/cheer.webp`
+**Used in:** game screen, shown briefly (~600 ms) on each correct letter press, then reverts to idle.
+**Pose:** Momo mid-celebration behind the keyboard. **Both arms up, elbows bent, hands open in a small "yay" gesture** either side of the head. Momo's body can lean back slightly to sell excitement. Ears lifted. **Keyboard stays in its usual position** — Momo's hands have simply lifted off it.
 **Face:** Wide open-mouth smile, tongue visible, eyes closed in happy squint or wide with big highlights. Cheek blush at `#E6DAF4`.
 **Emotional register:** "You got it!"
-**CSS animation applied:** `animate-bounce-in` — the entire image (Momo + keyboard as one unit) scales from 0.3 → 1.05 → 0.9 → 1 over 0.6 s. This is what creates the "bounce" — the static image itself doesn't need to show vertical displacement.
-**Watch out:** this variant is only visible for ~600 ms at game-corner size (96 px). The celebratory pose must read instantly even at thumbnail scale — no subtlety.
+**CSS animation applied:** None — simple image swap from idle, no transition animation. The pose change alone communicates the celebration.
+**Watch out:** this variant is only visible for ~600 ms. The celebratory pose must read instantly — no subtlety.
 
-#### Variant 4: `eye-cover`
+#### Variant 4: `peek`
 
-**Filename:** `public/assets/images/mascot/eye-cover.webp`
+**Filename:** `public/assets/images/mascot/peek.webp`
 **Used in:** game screen on wrong keystroke, shown briefly (~500 ms), then reverts to idle.
 **Pose:** Same baseline as idle (keyboard at bottom). **Both hands raised and loosely covering the eyes**, fingers slightly splayed so **one eye peeks through a gap** (keeps Momo visible and non-threatening). Shoulders scrunched up a tiny bit. Hands have lifted off keyboard.
 **Face:** Small rounded "o" mouth or tiny sideways smile. The visible peeking eye has a raised brow — curious, not scared. **No frown. No tears. No furrowed brows.**
@@ -271,8 +272,9 @@ The centerpiece of the app. Must feel physical.
 ### 7.3 Icon Button (navigation)
 
 - 56×56 minimum (touch target).
-- Circular, cloud fill, ink icon, `shadow-soft`.
-- Used for: back, close, settings, sound toggle.
+- Rounded square (back/home) or circular (settings, play, success home), cloud fill, ink icon, `shadow-soft`.
+- **Icon only — no text labels.** Use `aria-label` for accessibility.
+- Used for: back/home (arrow-left), settings (gear), play (play icon), success navigation (home icon).
 
 ### 7.4 Avatar Tile (configure screen)
 
@@ -295,14 +297,14 @@ Three states, no text labels:
 
 On wrong key: **do not** shake the whole screen (harsh). Instead: the active letter wiggles once + coral glow pulse + Momo covers eyes. No sound-effect scolding.
 
-On correct key: letter pops to mint + soft chime + tiny sparkle burst + Momo bounces.
+On correct key: letter pops to mint + soft chime + tiny sparkle burst + Momo cheers.
 
-### 7.6 Reward Card (success screen)
+### 7.6 Success screen
 
-- Hero rounded tile, `shadow-lift`, purple border.
-- Image fills it. Bounce-in on entry.
-- Confetti: keep current implementation but cap to 24 pieces and slow the fall slightly (feels calmer).
-- One big "Play Again" button. No home button competing for attention — make "Play Again" primary and put "Home" as a small icon button in the corner.
+- Dancing Momo (`dance` variant) center stage with `mascot-dance` animation.
+- Confetti + sparkles fill the background.
+- Single round icon-only Home button below Momo. No text — just the icon, centered in a circle.
+- No reward image, no "Amazing Job!" text. Momo's dance *is* the reward.
 
 ### 7.7 Progress indicator (for future use)
 
@@ -323,12 +325,14 @@ Any destructive or account-level action (delete account, sign out, settings) mus
 
 ### 8.1 Primitives (already in `globals.css`)
 
-Keep: `float`, `wiggle`, `rumble`, `pop-in`, `bounce-in`, `confetti-fall`, `sparkle`, `flash-fade`.
+Keep: `float`, `wiggle`, `wiggle-loop`, `rumble`, `pop-in`, `confetti-fall`, `sparkle`, `flash-fade`, `mascot-dance`.
 
 Add:
 - `breathe` — `scale 1 ↔ 1.02`, 3s ease-in-out infinite. For idle primary buttons and the active letter.
 - `pulse-ring` — an expanding ring behind the active letter. Guides the eye.
-- `eye-cover` — Momo's hands go over eyes on wrong input (requires mascot variants).
+
+Removed:
+- `bounce-in` — was used for reward card entry and mascot cheer flash. Replaced by simple image swaps.
 
 ### 8.2 Rules
 
@@ -348,7 +352,7 @@ All sounds should be soft, short (<400ms), and toggleable via a persistent icon 
 | Correct letter | Soft wooden "ding" or marimba note, pitch rising with progress |
 | Wrong letter | Gentle "boop" — never buzzer-like |
 | Button press | Subtle "tap" |
-| Success screen | Short celebratory jingle + existing puppy bark |
+| Success screen | Short celebratory jingle _(sound TBD — puppy bark removed)_ |
 | Screen transition | Optional whoosh |
 
 Sound defaults to **on** on first run, but state persists in localStorage after.
@@ -359,45 +363,50 @@ Sound defaults to **on** on first run, but state persists in localStorage after.
 
 ### 10.1 Login
 
-- Keep mascot hero (it works).
-- Replace "F U N" letters with **three large icon buttons that pulse** showing what the app does: keyboard icon → letter "A" → star. Tells the story without words.
-- Tagline stays for parents — it's the one screen where a parent is looking.
+- Momo hero (idle variant, floating animation) at top.
+- "F U N" letter tiles below Momo, animated pop-in with staggered delay.
+- "First Strokes" title + tagline for parents below.
 - Sign-in button stays secondary-styled — it's a parent action.
+- Legal links at bottom.
 
 ### 10.2 Home (the kid's launchpad)
 
-- **One hero action: a giant "Play" button** in the center, breathing. Purple, `shadow-lift`, mascot peeking from behind it.
-- Secondary: a small "Configure" icon button in the top-right (parent affordance, gear icon).
-- **Remove the Delete Account and Sign Out buttons from the home screen entirely.** Move them behind a parent gate in a Settings modal reached from the gear icon.
-- Legal links collapse into the settings modal too.
-- Background: subtle drifting blobs.
+- **Momo is the hero** — large, center stage (192 px mobile, 256 px desktop). Waves on load (after 1 s delay) and every ~10 s idle with looping wiggle (0.9 s), then returns to idle float.
+- **Compact round Play button** below Momo — icon only, no text. Circle shape, breathing animation.
+- Settings gear icon button in top-right corner (parent affordance).
+- Destructive actions (delete account, sign out) behind settings modal with parent gate.
+- No title text on this screen.
 
-Visual weight ratio on home should be roughly **80% Play button, 15% mascot, 5% everything else.**
+Visual weight ratio: **~70% Momo, ~20% Play button, ~10% everything else.**
 
 ### 10.3 Configure (parent surface)
 
 - This screen is explicitly for parents. It's allowed to have text.
-- Header: back icon button (left), title (center), save indicator (right, subtle checkmark when saved).
-- Grid of avatar tiles (current layout is close — just apply the new tile styling).
-- Empty-state avatars show Momo holding a "+" sign instead of a silhouette.
-- Keep the drag-and-drop, keep the inline error flash, keep the auto-save on blur.
+- Back icon button (arrow only, no text) in absolute top-left corner. Title centered.
+- Grid of avatar tiles with drag-and-drop photo upload.
+- Unconfigured avatars (still using default images) show Momo `sign` variant instead of the placeholder photo.
+- Keep inline error flash, keep auto-save on blur.
 
-### 10.4 Game
+### 10.4 Avatar Grid (choose a friend)
 
-- **Remove the instructional text entirely.** A kid who needs to be told "press the letter X" can't read that sentence anyway.
-- Instead, the active letter pulses with a ring, and Momo points at it (small corner illustration).
-- Avatar photo stays as anchor — it's what makes the word meaningful.
-- Quiet sound cue on each wrong keypress, rich cue on each correct keypress.
-- Top-right: sound toggle + home icon button. That's all the chrome.
+- Vertically centered grid of avatar photos. No title text.
+- Back icon button (arrow only) in absolute top-left corner.
+- No entry animations on tiles.
 
-### 10.5 Success
+### 10.5 Game
 
-- Current layout is closest to the northstar — it already follows the one-action rule.
-- Small refinements:
-  - Slow confetti down slightly (current is frantic).
-  - "Amazing Job!" text stays but consider rotating through 4-5 phrases so it doesn't stale.
-  - Make "Play Again" the single primary action, home demoted to a corner icon button.
-  - Momo joins the celebration in the bottom corner, dancing.
+- **No instructional text.** Layout top-to-bottom: avatar photo → letter glyphs → Momo.
+- Avatar photo is the visual anchor (192 px mobile, 240 px desktop).
+- Active letter scaled up, pending letters dimmed, completed letters in mint with pop-in.
+- Momo below letters: idle (float), swaps to `cheer` on correct key (~600 ms), `peek` on wrong key (~500 ms). No bounce-in flash — simple image swap.
+- Screen rumble on wrong key.
+
+### 10.6 Success
+
+- Dancing Momo center stage (`mascot-dance` animation, looping).
+- Confetti + sparkles fill the background.
+- Single round icon-only Home button below Momo. No text on button or screen.
+- No reward image. No "Amazing Job!" text. Momo's dance is the celebration.
 
 ---
 
@@ -445,7 +454,7 @@ Rough order, smallest blast radius first:
 3. ~~Home screen: hoist Play, move destructive actions behind a gear-icon settings modal with parent gate.~~ ✅
 4. ~~Letter game: remove instruction text, add pulse-ring on active letter, soften wrong-key feedback.~~ _(instruction text removed; pulse-ring and wrong-key softening reverted per user preference — screen shake kept)_ ✅
 5. ~~Add background blob layer.~~ ✅
-6. Mascot presence on home, game, and success (requires mascot variants — idle, wave, bounce, eye-cover, dance).
+6. ~~Mascot presence on home, game, and success (requires mascot variants — idle, wave, cheer, peek, dance, sign).~~ ✅
 7. Sound toggle + sound pack.
 8. Parent gate modal + settings drawer.
 9. Reduced-motion pass.
