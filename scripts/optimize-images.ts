@@ -57,20 +57,6 @@ function collectTasks(): ImageTask[] {
     }
   }
 
-  // Reward images — 576px wide
-  const rewardDir = path.join(SOURCE_DIR, 'rewards');
-  if (fs.existsSync(rewardDir)) {
-    for (const file of fs.readdirSync(rewardDir)) {
-      const ext = path.extname(file);
-      const base = path.basename(file, ext);
-      tasks.push({
-        src: path.join(rewardDir, file),
-        dest: path.join(OUTPUT_DIR, 'rewards', `${base}.webp`),
-        width: 576,
-      });
-    }
-  }
-
   return tasks;
 }
 

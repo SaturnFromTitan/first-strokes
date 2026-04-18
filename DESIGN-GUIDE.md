@@ -121,9 +121,9 @@ This section is a self-contained brief. A designer should be able to produce all
 **CSS animation applied:** one-shot `animate-wiggle` (0.5 s rotate wobble) + scale-in on the whole image. The wave "motion" is implied by the raised-hand pose; CSS doesn't animate the hand separately.
 **Watch out:** raised hand adds height — keep inside 900×900 safe area.
 
-#### Variant 3: `bounce`
+#### Variant 3: `cheer`
 
-**Filename:** `public/assets/images/mascot/bounce.webp`
+**Filename:** `public/assets/images/mascot/cheer.webp`
 **Used in:** game screen, flashed briefly (~600 ms) on each correct letter press, then reverts to idle.
 **Pose:** Momo mid-celebration behind the keyboard. **Both arms up, elbows bent, hands open in a small "yay" gesture** either side of the head. Momo's body can lean back slightly to sell excitement. Ears lifted. **Keyboard stays in its usual position** — Momo's hands have simply lifted off it. (The whole image, keyboard included, will be scaled by the CSS bounce animation together.)
 **Face:** Wide open-mouth smile, tongue visible, eyes closed in happy squint or wide with big highlights. Cheek blush at `#E6DAF4`.
@@ -131,9 +131,9 @@ This section is a self-contained brief. A designer should be able to produce all
 **CSS animation applied:** `animate-bounce-in` — the entire image (Momo + keyboard as one unit) scales from 0.3 → 1.05 → 0.9 → 1 over 0.6 s. This is what creates the "bounce" — the static image itself doesn't need to show vertical displacement.
 **Watch out:** this variant is only visible for ~600 ms at game-corner size (96 px). The celebratory pose must read instantly even at thumbnail scale — no subtlety.
 
-#### Variant 4: `eye-cover`
+#### Variant 4: `peek`
 
-**Filename:** `public/assets/images/mascot/eye-cover.webp`
+**Filename:** `public/assets/images/mascot/peek.webp`
 **Used in:** game screen on wrong keystroke, shown briefly (~500 ms), then reverts to idle.
 **Pose:** Same baseline as idle (keyboard at bottom). **Both hands raised and loosely covering the eyes**, fingers slightly splayed so **one eye peeks through a gap** (keeps Momo visible and non-threatening). Shoulders scrunched up a tiny bit. Hands have lifted off keyboard.
 **Face:** Small rounded "o" mouth or tiny sideways smile. The visible peeking eye has a raised brow — curious, not scared. **No frown. No tears. No furrowed brows.**
@@ -328,7 +328,7 @@ Keep: `float`, `wiggle`, `rumble`, `pop-in`, `bounce-in`, `confetti-fall`, `spar
 Add:
 - `breathe` — `scale 1 ↔ 1.02`, 3s ease-in-out infinite. For idle primary buttons and the active letter.
 - `pulse-ring` — an expanding ring behind the active letter. Guides the eye.
-- `eye-cover` — Momo's hands go over eyes on wrong input (requires mascot variants).
+- `peek` — Momo's hands go over eyes on wrong input (requires mascot variants).
 
 ### 8.2 Rules
 
@@ -445,7 +445,7 @@ Rough order, smallest blast radius first:
 3. ~~Home screen: hoist Play, move destructive actions behind a gear-icon settings modal with parent gate.~~ ✅
 4. ~~Letter game: remove instruction text, add pulse-ring on active letter, soften wrong-key feedback.~~ _(instruction text removed; pulse-ring and wrong-key softening reverted per user preference — screen shake kept)_ ✅
 5. ~~Add background blob layer.~~ ✅
-6. Mascot presence on home, game, and success (requires mascot variants — idle, wave, bounce, eye-cover, dance).
+6. Mascot presence on home, game, and success (requires mascot variants — idle, wave, cheer, peek, dance).
 7. Sound toggle + sound pack.
 8. Parent gate modal + settings drawer.
 9. Reduced-motion pass.

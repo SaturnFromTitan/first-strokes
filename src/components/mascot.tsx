@@ -3,8 +3,8 @@ import Image from "next/image";
 export type MascotVariant =
   | "idle"
   | "wave"
-  | "bounce"
-  | "eye-cover"
+  | "cheer"
+  | "peek"
   | "dance"
   | "sign";
 
@@ -13,8 +13,8 @@ export type MascotVariant =
 // Positive = shift down, negative = shift up relative to idle baseline.
 const BASELINE_OFFSET: Partial<Record<MascotVariant, number>> = {
   wave: 5.5,
-  bounce: 6,
-  "eye-cover": 3,
+  cheer: 6,
+  peek: 3,
 };
 
 interface MascotProps {

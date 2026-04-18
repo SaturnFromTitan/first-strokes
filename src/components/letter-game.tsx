@@ -36,7 +36,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
         nextCompleted[activeIndex] = true;
         setCompletedLetters(nextCompleted);
         setWiggleIndex(activeIndex);
-        setMascotVariant("bounce");
+        setMascotVariant("cheer");
 
         const nextIndex = activeIndex + 1;
         if (nextIndex >= letters.length) {
@@ -47,7 +47,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
       } else {
         setIsRumbling(false);
         setTimeout(() => setIsRumbling(true), 0);
-        setMascotVariant("eye-cover");
+        setMascotVariant("peek");
       }
     },
     [activeIndex, letters, completedLetters, onComplete],
@@ -73,7 +73,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
 
   useEffect(() => {
     if (mascotVariant === "idle") return;
-    const duration = mascotVariant === "bounce" ? 600 : 500;
+    const duration = mascotVariant === "cheer" ? 600 : 500;
     const id = setTimeout(() => setMascotVariant("idle"), duration);
     return () => clearTimeout(id);
   }, [mascotVariant]);
