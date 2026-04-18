@@ -25,8 +25,8 @@ export default function TermsOfServicePage() {
         <h2>Description of Service</h2>
         <p>
           First Strokes is a free letter-learning game designed for young
-          children. Parents and guardians create accounts, configure friends,
-          and set up the experience for their children to practice letter
+          children. Parents and guardians create accounts, configuration, and
+          set up the experience for their children to practice letter
           recognition and typing.
         </p>
       </section>

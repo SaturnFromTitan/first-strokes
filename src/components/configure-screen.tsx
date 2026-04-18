@@ -546,13 +546,13 @@ export function ConfigureScreen() {
       </button>
 
       <h1 className="text-primary text-3xl font-bold md:text-4xl">
-        Configure Friends!
+        Configuration
       </h1>
 
       <div className="w-full max-w-3xl">
         <p className="text-muted-foreground text-center text-base leading-relaxed font-medium text-balance md:text-lg">
-          Add your child&rsquo;s friends and family so they can learn to spell
-          their names.
+          Add your child&rsquo;s friends and family members so they can learn to
+          spell their names.
         </p>
       </div>
 
@@ -585,10 +585,7 @@ export function ConfigureScreen() {
 
         {rows.length === 0 && (
           <div className="text-muted-foreground flex flex-col items-center gap-4 py-12">
-            <Mascot variant="sign" size="h-24 w-24" animation="animate-float" />
-            <p className="text-lg font-medium">
-              No friends yet — add one below!
-            </p>
+            <Mascot variant="sign" size="h-48 w-48" animation="animate-float" />
           </div>
         )}
       </div>
@@ -648,12 +645,9 @@ export function ConfigureScreen() {
             className="bg-ink/30 absolute inset-0 backdrop-blur-sm"
           />
           <div className="bg-cloud shadow-lift relative z-10 flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl p-6 sm:p-8">
-            <h2 className="text-ink text-center text-xl font-bold">
+            <h2 className="text-ink mb-4 text-center text-xl font-bold">
               Unsaved Changes
             </h2>
-            <p className="text-muted-foreground text-center text-base font-medium">
-              You have unsaved changes. Are you sure you want to leave?
-            </p>
             <div className="flex w-full gap-3">
               <Button
                 variant="secondary"

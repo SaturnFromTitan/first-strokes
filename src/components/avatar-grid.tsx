@@ -28,16 +28,12 @@ export function AvatarGrid() {
       >
         <div className="bg-ink/30 absolute inset-0 backdrop-blur-sm" />
         <div className="bg-cloud shadow-lift relative z-10 flex w-full max-w-md flex-col items-center gap-5 rounded-3xl p-6 sm:p-8">
-          <Mascot variant="sign" size="h-24 w-24" animation="animate-float" />
-          <h2 className="text-ink text-center text-2xl font-bold">
+          <Mascot variant="sign" size="h-48 w-48" animation="animate-float" />
+          <h2 className="text-ink mb-5 text-center text-2xl font-bold">
             Set up your friends first!
           </h2>
-          <p className="text-muted-foreground text-center text-base font-medium">
-            Add some friends and family so your child can learn to spell their
-            names.
-          </p>
           <Button onClick={() => router.push("/configure")} className="text-lg">
-            Configure Friends
+            Configure
           </Button>
         </div>
       </div>
