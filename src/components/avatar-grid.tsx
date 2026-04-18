@@ -41,9 +41,6 @@ export function AvatarGrid() {
                 unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
               />
             </div>
-            <span className="text-ink text-lg font-semibold md:text-xl">
-              {avatar.name}
-            </span>
           </button>
         ))}
       </div>

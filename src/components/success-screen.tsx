@@ -122,12 +122,6 @@ export function SuccessScreen({
         animation="animate-mascot-dance"
       />
 
-      <div className="animate-bounce-in flex flex-col items-center gap-4">
-        <h1 className="text-primary text-center text-4xl font-bold text-balance sm:text-6xl">
-          Amazing Job!
-        </h1>
-      </div>
-
       <Button
         onClick={onHome}
         aria-label="Play Again"

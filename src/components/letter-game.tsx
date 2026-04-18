@@ -83,7 +83,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
       <div
         className={`flex flex-col items-center justify-center gap-8 ${isRumbling ? "animate-rumble" : ""}`}
       >
-        <div className="border-primary bg-card relative h-44 w-44 overflow-hidden rounded-3xl border-4 shadow-xl sm:h-56 sm:w-56">
+        <div className="border-primary bg-card relative h-48 w-48 overflow-hidden rounded-3xl border-4 shadow-xl sm:h-60 sm:w-60">
           <Image
             src={avatar.image}
             alt={avatar.name}
@@ -111,7 +111,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
               <span
                 key={`${letter}-${index}`}
                 aria-label={`${letter}${isCompleted ? ", completed" : isActive ? ", next" : ""}`}
-                className={`inline-block text-5xl font-bold transition-all duration-300 sm:text-7xl md:text-8xl ${colorClass} ${
+                className={`inline-block text-5xl font-bold transition-all duration-300 sm:text-7xl ${colorClass} ${
                   isWiggling ? "animate-wiggle" : ""
                 } ${isCompleted ? "animate-pop-in" : ""} ${
                   isActive ? "scale-110" : ""
@@ -126,13 +126,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
         <Mascot
           variant={mascotVariant}
           size="h-28 w-28 md:h-40 md:w-40"
-          animation={
-            mascotVariant === "bounce"
-              ? "animate-bounce-in"
-              : mascotVariant === "idle"
-                ? "animate-float"
-                : ""
-          }
+          animation={mascotVariant === "idle" ? "animate-float" : ""}
         />
       </div>
     </main>

@@ -27,11 +27,14 @@ export function HomeScreen() {
     }, WAVE_DURATION);
   };
 
-  // Wave on load + every 20s when idle
+  // Wave after 1s on load, then every 20s
   useEffect(() => {
-    triggerWave();
-    const id = setInterval(triggerWave, WAVE_INTERVAL);
-    return () => clearInterval(id);
+    const initial = setTimeout(triggerWave, 1000);
+    const id = setInterval(triggerWave, WAVE_INTERVAL + 1000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(id);
+    };
   }, []);
 
   return (
