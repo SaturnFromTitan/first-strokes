@@ -10,6 +10,7 @@ import { Button } from "~/components/ui/button";
 
 const WAVE_DURATION = 900;
 const IDLE_WAVE_DELAY = 10_000;
+const INITIAL_WAVE_DEALY = 2_000;
 
 export function HomeScreen() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export function HomeScreen() {
     const initial = setTimeout(() => {
       triggerWave();
       setTimeout(() => resetIdleTimer(), WAVE_DURATION);
-    }, 1000);
+    }, INITIAL_WAVE_DEALY);
     return () => {
       clearTimeout(initial);
       if (timerRef.current) clearTimeout(timerRef.current);
