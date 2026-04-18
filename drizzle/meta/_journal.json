@@ -15,6 +15,13 @@
       "when": 1776027181441,
       "tag": "0001_tranquil_ezekiel",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776538612679,
+      "tag": "0002_flashy_landau",
+      "breakpoints": true
     }
   ]
 }

@@ -33,8 +33,8 @@ The purple monkey is the brand's face.
   - **Home:** center stage above Play button. Waves on load and every ~10 s idle, with looping wiggle animation (0.9 s).
   - **Game:** below the letters. Idle float; swaps to `cheer` on correct key (~600 ms), `peek` on wrong key (~500 ms), then back to idle.
   - **Success:** center stage, dancing continuously (`mascot-dance` keyframe) with confetti + sparkles.
-  - **Configure:** `sign` variant shown on avatar tiles that still have default placeholder images.
-  - **Avatar grid:** not present (kid chooses a friend, Momo waits).
+  - **Configure:** `sign` variant shown on friend tiles that have no uploaded image.
+  - **Friend grid:** not present (kid chooses a friend, Momo waits).
 - **Never:** angry, disappointed, or lecturing. Momo's worst expression is a mild "oops".
 
 ### 1.4 Mascot variant art spec (for the artist)
@@ -128,7 +128,7 @@ This section is a self-contained brief. A designer should be able to produce all
 #### Variant 6: `sign`
 
 **Filename:** `public/assets/images/mascot/sign.webp`
-**Used in:** configure screen, unconfigured avatar tiles.
+**Used in:** configure screen, friend tiles without an uploaded image.
 **Pose:** Momo in baseline stance behind keyboard. Instead of resting hands on keyboard, **both hands hold up a small rounded placard in front of chest**. Placard: white (`#FFFFFF`) rounded square (~320×320 px within frame, corners matching §5 card radius ~2 rem), bordered in ink (`#25244C`) at 2 px, with a large centered ink "+" glyph.
 **Face:** Inquisitive, eyebrows slightly raised, small closed smile. Optional head tilt.
 **Emotional register:** "Want to add someone?"
@@ -205,7 +205,7 @@ Soft blob shapes — 2-3 large, very low-opacity (5-8%) purple/sunshine circles 
 - **Radii:**
   - Buttons & inputs: `1rem` (16px)
   - Cards & tiles: `1.5rem` (24px)
-  - Hero surfaces (avatars): `2rem` (32px)
+  - Hero surfaces (friend photos): `2rem` (32px)
   - Pills & chips: fully rounded
 - **Borders:** 2px, `--fog` by default, `--primary` on focus/active.
 - **Shadows:** two levels only.
@@ -243,15 +243,15 @@ Must feel physical.
 - **Icon only — no text labels.** Use `aria-label` for accessibility.
 - Used for: back/home (arrow-left), settings (gear), play (play icon), success navigation (home icon).
 
-### 6.4 Avatar Tile (configure screen)
+### 6.4 Friend Row (configure screen)
 
-- 1.5rem rounded card, cloud fill, soft shadow.
-- Photo in a 2rem rounded square above the name.
-- Unconfigured tiles show Momo `sign` variant instead of a placeholder photo.
-- Drop zone is the photo itself; drag-over state uses `--primary-soft` fill + `--primary` ring.
-- Upload in progress: full-cover purple-tinted overlay with a spinning Momo silhouette (not a generic spinner).
-- Error: coral flash + gentle shake. Auto-clears in 2s.
-- Name input: no border in idle, `--fog` underline on hover, full `--primary` border on focus.
+- List layout. Each row: drag handle, image thumbnail (64×64), name input, active toggle, delete button.
+- Image thumbnail shows Momo `sign` variant when no image is uploaded. Click to upload.
+- Hover on image reveals upload/delete/download actions.
+- Drag-and-drop reordering via handle icon.
+- Staged deletions: row dims with undo option; persisted only on save.
+- Page-wide Save button — only enabled when form is dirty.
+- Validation on save: non-empty names, max 6 active friends.
 
 ### 6.5 Letter Glyph (game)
 
@@ -340,20 +340,21 @@ Visual weight ratio: **~70% Momo, ~20% Play button, ~10% everything else.**
 
 - Explicitly for parents. Text is expected.
 - Back icon button (arrow only, no text) in absolute top-left corner. Title centered.
-- Grid of avatar tiles with drag-and-drop photo upload.
-- Unconfigured avatars (default images) show Momo `sign` variant instead of placeholder photo.
-- Inline error flash, auto-save on blur.
+- List of friend rows with drag-and-drop reordering.
+- Friends without images show Momo `sign` variant as placeholder.
+- Page-wide Save button; no auto-save on blur.
 
-### 9.4 Avatar Grid (choose a friend)
+### 9.4 Friend Grid (choose a friend)
 
-- Vertically centered grid of avatar photos. No title text.
+- Vertically centered grid of friend photos. No title text.
+- Only active friends shown. If none: dialog with "Set up your friends first!" and link to configure.
 - Back icon button (arrow only) in absolute top-left corner.
 - No entry animations on tiles.
 
 ### 9.5 Game
 
-- **No instructional text.** Layout top-to-bottom: avatar photo → letter glyphs → Momo.
-- Avatar photo is the visual anchor (192 px mobile, 240 px desktop).
+- **No instructional text.** Layout top-to-bottom: friend photo → letter glyphs → Momo.
+- Friend photo is the visual anchor (192 px mobile, 240 px desktop).
 - Active letter scaled up, pending letters dimmed, completed letters in mint with pop-in.
 - Momo below letters: idle (float), swaps to `cheer` on correct key (~600 ms), `peek` on wrong key (~500 ms). Simple image swap, no flash animation.
 - Screen rumble on wrong key.

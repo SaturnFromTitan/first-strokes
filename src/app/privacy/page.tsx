@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
         </ul>
         <p>When you use the app, we also store:</p>
         <ul>
-          <li>Avatar configurations you create (names and images)</li>
+          <li>Friend configurations you create (names and images)</li>
           <li>Session data to keep you signed in</li>
         </ul>
       </section>
@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
         <p>We use your information solely to:</p>
         <ul>
           <li>Authenticate you and maintain your session</li>
-          <li>Save and retrieve your avatar configurations</li>
+          <li>Save and retrieve your friend configurations</li>
           <li>
             Associate your data with your account so it persists across devices
           </li>
@@ -172,7 +172,7 @@ export default function PrivacyPolicyPage() {
               </a>
             </strong>{" "}
             — for the Postgres database (provisioned via the Vercel
-            marketplace). Your account and avatar data are stored here.{" "}
+            marketplace). Your account and friend data are stored here.{" "}
             <a
               href="https://www.neon.tech/privacy-policy"
               target="_blank"

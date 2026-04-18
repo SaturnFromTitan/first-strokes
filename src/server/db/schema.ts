@@ -1,5 +1,6 @@
 import { relations, sql } from 'drizzle-orm';
 import {
+  boolean,
   index,
   integer,
   pgTableCreator,
@@ -77,8 +78,9 @@ export const avatars = createTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     name: varchar({ length: 255 }).notNull(),
-    imageUrl: text().notNull(),
+    imageUrl: text(),
     order: integer().notNull(),
+    isActive: boolean().notNull().default(true),
     createdAt: timestamp({ withTimezone: true })
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

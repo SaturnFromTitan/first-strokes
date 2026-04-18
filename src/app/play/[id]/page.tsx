@@ -25,7 +25,7 @@ export default function PlayAvatarRoute() {
   if (!avatar) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
-        <p className="text-foreground text-2xl font-bold">Avatar not found</p>
+        <p className="text-foreground text-2xl font-bold">Friend not found</p>
         <Button onClick={() => router.push("/play")} className="text-lg">
           Go Back
         </Button>

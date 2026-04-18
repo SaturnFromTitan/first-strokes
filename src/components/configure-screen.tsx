@@ -1,290 +1,680 @@
 "use client";
 
-import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  ArrowLeft,
+  GripVertical,
+  Loader2,
+  Plus,
+  Trash2,
+  Undo2,
+  Upload,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
-import { useAvatars } from "~/lib/avatar-context";
-import { useAuth } from "~/lib/auth-context";
-import { processAvatarImageClient } from "~/lib/client-image-processing";
+import { Button } from "~/components/ui/button";
+import { useAvatars, type Avatar } from "~/lib/avatar-context";
+import { sanitizeAvatarName } from "~/lib/avatar-name";
 
-import {
-  ALLOWED_CONTENT_TYPES,
-  MAX_FILE_SIZE_BYTES,
-} from "~/lib/upload-constants";
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
 
-function proxyUrl(avatarId: number): string {
-  return `/api/avatar/image/${avatarId}?t=${Date.now()}`;
+interface FriendRow {
+  /** DB id, or undefined for newly added (unsaved) friends. */
+  id?: number;
+  /** Stable client key for React + dnd-kit. */
+  clientKey: string;
+  name: string;
+  isActive: boolean;
+  order: number;
+
+  /** Current image source for display. */
+  imageSrc: string | null;
+  /** File to upload on save. */
+  pendingFile: File | null;
+  /** Tracks what to do with the image on save. */
+  imageAction: "keep" | "delete" | "upload";
+  /** Staged for deletion. */
+  markedForDeletion: boolean;
 }
 
+let nextClientKey = 0;
+function makeClientKey() {
+  return `new_${nextClientKey++}`;
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function avatarsToRows(avatars: Avatar[]): FriendRow[] {
+  return avatars.map((a) => ({
+    id: a.id,
+    clientKey: `saved_${a.id}`,
+    name: a.name,
+    isActive: a.isActive,
+    order: a.order,
+    imageSrc: a.image,
+    pendingFile: null,
+    imageAction: "keep" as const,
+    markedForDeletion: false,
+  }));
+}
+
+function rowsAreDirty(current: FriendRow[], saved: FriendRow[]): boolean {
+  if (current.length !== saved.length) return true;
+  for (let i = 0; i < current.length; i++) {
+    const c = current[i]!;
+    const s = saved[i]!;
+    if (
+      c.clientKey !== s.clientKey ||
+      c.name !== s.name ||
+      c.isActive !== s.isActive ||
+      c.order !== s.order ||
+      c.imageAction !== s.imageAction ||
+      c.markedForDeletion !== s.markedForDeletion
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// SortableRow
+// ---------------------------------------------------------------------------
+
+interface SortableRowProps {
+  row: FriendRow;
+  onNameChange: (key: string, name: string) => void;
+  onActiveChange: (key: string, active: boolean) => void;
+  onImageSelect: (key: string, file: File) => void;
+  onImageDelete: (key: string) => void;
+  onDelete: (key: string) => void;
+  onUndoDelete: (key: string) => void;
+  nameError: boolean;
+}
+
+function SortableRow({
+  row,
+  onNameChange,
+  onActiveChange,
+  onImageSelect,
+  onImageDelete,
+  onDelete,
+  onUndoDelete,
+  nameError,
+}: SortableRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: row.clientKey });
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`border-border bg-card flex items-center gap-3 rounded-2xl border-2 p-3 shadow-sm transition-opacity sm:gap-4 sm:p-4 ${
+        isDragging ? "z-10 shadow-lg" : ""
+      } ${row.markedForDeletion ? "opacity-40" : ""}`}
+    >
+      {/* Drag handle */}
+      <button
+        type="button"
+        className="text-muted-foreground hover:text-foreground shrink-0 cursor-grab touch-none active:cursor-grabbing"
+        aria-label="Reorder"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="h-5 w-5" />
+      </button>
+
+      {/* Image thumbnail */}
+      <div className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
+        {row.imageSrc ? (
+          <Image
+            src={row.imageSrc}
+            alt={row.name || "Friend"}
+            fill
+            className="object-cover"
+            unoptimized
+          />
+        ) : (
+          <Mascot variant="sign" size="h-full w-full" className="p-1" />
+        )}
+
+        {/* Hover overlay */}
+        {!row.markedForDeletion && (
+          <div className="absolute inset-0 flex items-center justify-center gap-1 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="rounded-full bg-white/90 p-1.5 shadow"
+              aria-label="Upload image"
+            >
+              <Upload className="h-4 w-4 text-gray-700" />
+            </button>
+            {row.imageSrc && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onImageDelete(row.clientKey)}
+                  className="rounded-full bg-white/90 p-1.5 shadow"
+                  aria-label="Remove image"
+                >
+                  <X className="h-4 w-4 text-gray-700" />
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onImageSelect(row.clientKey, file);
+            e.target.value = "";
+          }}
+        />
+      </div>
+
+      {/* Name input */}
+      <input
+        type="text"
+        value={row.name}
+        onChange={(e) =>
+          onNameChange(row.clientKey, sanitizeAvatarName(e.target.value))
+        }
+        disabled={row.markedForDeletion}
+        placeholder="Name..."
+        className={`border-border bg-background text-foreground focus:border-primary min-w-0 flex-1 rounded-xl border-2 px-3 py-2 text-base font-semibold transition-colors outline-none ${
+          nameError ? "border-coral animate-wiggle" : ""
+        }`}
+      />
+
+      {/* Active toggle */}
+      <label className="flex shrink-0 items-center gap-1.5 select-none">
+        <input
+          type="checkbox"
+          checked={row.isActive}
+          onChange={(e) => onActiveChange(row.clientKey, e.target.checked)}
+          disabled={row.markedForDeletion}
+          className="accent-primary h-5 w-5 rounded"
+        />
+        <span className="text-muted-foreground hidden text-sm font-medium sm:inline">
+          Active
+        </span>
+      </label>
+
+      {/* Delete / Undo */}
+      {row.markedForDeletion ? (
+        <button
+          type="button"
+          onClick={() => onUndoDelete(row.clientKey)}
+          className="text-primary hover:text-primary/80 shrink-0 p-2 transition-colors"
+          aria-label="Undo delete"
+        >
+          <Undo2 className="h-5 w-5" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onDelete(row.clientKey)}
+          className="text-muted-foreground hover:text-coral shrink-0 p-2 transition-colors"
+          aria-label="Delete friend"
+        >
+          <Trash2 className="h-5 w-5" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// ConfigureScreen
+// ---------------------------------------------------------------------------
+
 export function ConfigureScreen() {
-  const { user } = useAuth();
-  const { avatars, isLoading, updateAvatarState, saveAvatars } = useAvatars();
+  const { avatars, isLoading, refreshAvatars } = useAvatars();
   const router = useRouter();
-  const [isNameDirty, setIsNameDirty] = useState(false);
-  const [isSavingNames, setIsSavingNames] = useState(false);
-  const [uploadStatus, setUploadStatus] = useState<
-    Record<number, "uploading" | "error" | undefined>
-  >({});
-  const [dragOverId, setDragOverId] = useState<number | null>(null);
-  const savePromiseRef = useRef<Promise<void> | null>(null);
-  const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const [rows, setRows] = useState<FriendRow[]>([]);
+  const [savedSnapshot, setSavedSnapshot] = useState<FriendRow[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [nameErrorKeys, setNameErrorKeys] = useState<Set<string>>(new Set());
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
+
+  // Object URL cleanup tracking.
+  const objectUrlsRef = useRef<Set<string>>(new Set());
+
+  // Initialise rows from context.
+  useEffect(() => {
+    if (avatars.length > 0 || !isLoading) {
+      const initial = avatarsToRows(avatars);
+      setRows(initial);
+      setSavedSnapshot(initial);
+    }
+  }, [avatars, isLoading]);
+
+  // Cleanup object URLs on unmount.
+  useEffect(() => {
+    const urls = objectUrlsRef.current;
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
+  }, []);
+
+  const isDirty = useMemo(
+    () => rowsAreDirty(rows, savedSnapshot),
+    [rows, savedSnapshot],
+  );
+
+  // Navigation guard.
+  useEffect(() => {
+    if (!isDirty) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
+
+  // dnd-kit sensors.
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  // -----------------------------------------------------------------------
+  // Row mutation handlers
+  // -----------------------------------------------------------------------
+
+  const updateRow = useCallback((key: string, patch: Partial<FriendRow>) => {
+    setRows((prev) =>
+      prev.map((r) => (r.clientKey === key ? { ...r, ...patch } : r)),
+    );
+  }, []);
+
+  const onNameChange = useCallback(
+    (key: string, name: string) => {
+      updateRow(key, { name });
+      setNameErrorKeys((prev) => {
+        if (!prev.has(key)) return prev;
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    },
+    [updateRow],
+  );
+
+  const onActiveChange = useCallback(
+    (key: string, isActive: boolean) => updateRow(key, { isActive }),
+    [updateRow],
+  );
+
+  const onImageSelect = useCallback(
+    (key: string, file: File) => {
+      const url = URL.createObjectURL(file);
+      objectUrlsRef.current.add(url);
+      updateRow(key, {
+        pendingFile: file,
+        imageSrc: url,
+        imageAction: "upload",
+      });
+    },
+    [updateRow],
+  );
+
+  const onImageDelete = useCallback(
+    (key: string) => {
+      updateRow(key, {
+        pendingFile: null,
+        imageSrc: null,
+        imageAction: "delete",
+      });
+    },
+    [updateRow],
+  );
+
+  const onDelete = useCallback(
+    (key: string) => updateRow(key, { markedForDeletion: true }),
+    [updateRow],
+  );
+
+  const onUndoDelete = useCallback(
+    (key: string) => updateRow(key, { markedForDeletion: false }),
+    [updateRow],
+  );
+
+  const onAddFriend = useCallback(() => {
+    const maxOrder = rows.reduce((max, r) => Math.max(max, r.order), -1);
+    setRows((prev) => [
+      ...prev,
+      {
+        clientKey: makeClientKey(),
+        name: "",
+        isActive: true,
+        order: maxOrder + 1,
+        imageSrc: null,
+        pendingFile: null,
+        imageAction: "keep" as const,
+        markedForDeletion: false,
+      },
+    ]);
+  }, [rows]);
+
+  const onDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setRows((prev) => {
+      const oldIndex = prev.findIndex((r) => r.clientKey === active.id);
+      const newIndex = prev.findIndex((r) => r.clientKey === over.id);
+      const reordered = arrayMove(prev, oldIndex, newIndex);
+      return reordered.map((r, i) => ({ ...r, order: i }));
+    });
+  }, []);
+
+  // -----------------------------------------------------------------------
+  // Validation + Save
+  // -----------------------------------------------------------------------
+
+  const validate = (): boolean => {
+    const errors: string[] = [];
+    const errorKeys = new Set<string>();
+
+    const activeRows = rows.filter((r) => !r.markedForDeletion);
+
+    // Check non-empty names.
+    for (const row of activeRows) {
+      if (!row.name.trim()) {
+        errors.push("All friends must have a name.");
+        errorKeys.add(row.clientKey);
+      }
+    }
+
+    // Check max 6 active.
+    const activeCount = activeRows.filter((r) => r.isActive).length;
+    if (activeCount > 6) {
+      errors.push("Maximum 6 active friends allowed.");
+    }
+
+    setValidationErrors([...new Set(errors)]);
+    setNameErrorKeys(errorKeys);
+    return errors.length === 0;
+  };
+
+  const handleSave = async () => {
+    if (!validate()) return;
+
+    setIsSaving(true);
+    setValidationErrors([]);
+
+    try {
+      const formData = new FormData();
+
+      // Determine which rows changed vs saved snapshot.
+      const deletions = rows
+        .filter((r) => r.markedForDeletion && r.id)
+        .map((r) => r.id!);
+
+      const changedFriends = rows.filter((r) => {
+        if (r.markedForDeletion) return false;
+        // New rows are always "changed".
+        if (!r.id) return true;
+        // Compare to saved snapshot.
+        const saved = savedSnapshot.find((s) => s.clientKey === r.clientKey);
+        if (!saved) return true;
+        return (
+          r.name !== saved.name ||
+          r.isActive !== saved.isActive ||
+          r.order !== saved.order ||
+          r.imageAction !== "keep"
+        );
+      });
+
+      const friendPayloads = changedFriends.map((r) => ({
+        id: r.id,
+        tempId: r.id ? undefined : r.clientKey,
+        name: r.name,
+        isActive: r.isActive,
+        order: r.order,
+        imageAction: r.imageAction,
+      }));
+
+      formData.append("friends", JSON.stringify(friendPayloads));
+      formData.append("deletions", JSON.stringify(deletions));
+
+      // Attach image files only for uploads.
+      for (const row of changedFriends) {
+        if (row.imageAction === "upload" && row.pendingFile) {
+          const key = row.id ? `image_${row.id}` : `image_${row.clientKey}`;
+          formData.append(key, row.pendingFile, "avatar.webp");
+        }
+      }
+
+      const res = await fetch("/api/avatar/save", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const body = (await res.json()) as { error?: string };
+        throw new Error(body.error ?? "Save failed");
+      }
+
+      // Refresh context with server state, then go home.
+      await refreshAvatars();
+      router.push("/home");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to save";
+      setValidationErrors([message]);
+      setIsSaving(false);
+    }
+  };
+
+  // -----------------------------------------------------------------------
+  // Navigation
+  // -----------------------------------------------------------------------
+
+  const handleBack = () => {
+    if (isDirty) {
+      setShowLeaveDialog(true);
+      return;
+    }
+    router.push("/home");
+  };
+
+  // -----------------------------------------------------------------------
+  // Render
+  // -----------------------------------------------------------------------
 
   if (isLoading) {
     return <LoadingPage />;
   }
 
-  const flashError = (id: number) => {
-    setUploadStatus((prev) => ({ ...prev, [id]: "error" }));
-    setTimeout(() => {
-      setUploadStatus((prev) => {
-        if (prev[id] !== "error") return prev;
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-    }, 2000);
-  };
-
-  const handleImageUpload = async (id: number, file: File) => {
-    const avatar = avatars.find((entry) => entry.id === id);
-    if (!avatar) {
-      console.error(`Avatar with id ${id} not found in local state`);
-      return;
-    }
-
-    if (
-      !user ||
-      !ALLOWED_CONTENT_TYPES.includes(file.type) ||
-      file.size > MAX_FILE_SIZE_BYTES
-    ) {
-      flashError(id);
-      return;
-    }
-
-    setUploadStatus((prev) => ({ ...prev, [id]: "uploading" }));
-
-    try {
-      let toUpload: Blob = file;
-      try {
-        toUpload = await processAvatarImageClient(file);
-      } catch (error) {
-        console.warn(
-          "Client image processing failed, uploading original",
-          error,
-        );
-      }
-
-      const formData = new FormData();
-      formData.append("avatarId", String(id));
-      formData.append("file", toUpload, "avatar.webp");
-
-      const res = await fetch("/api/avatar/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        throw new Error("Upload failed");
-      }
-
-      updateAvatarState(id, avatar.name, proxyUrl(id));
-      // Spinner stays until the <Image> fires onLoad for the new src.
-    } catch (error) {
-      console.error("Avatar upload failed", error);
-      flashError(id);
-    }
-  };
-
-  const persistNamesIfDirty = async () => {
-    if (savePromiseRef.current) {
-      await savePromiseRef.current;
-    }
-    if (!isNameDirty) {
-      return;
-    }
-
-    const savePromise = (async () => {
-      setIsSavingNames(true);
-      try {
-        await saveAvatars();
-        setIsNameDirty(false);
-      } catch (error) {
-        console.error("Failed to save avatar names", error);
-        throw error;
-      } finally {
-        setIsSavingNames(false);
-      }
-    })();
-
-    savePromiseRef.current = savePromise;
-    try {
-      await savePromise;
-    } finally {
-      if (savePromiseRef.current === savePromise) {
-        savePromiseRef.current = null;
-      }
-    }
-  };
-
-  const handleBack = async () => {
-    try {
-      await persistNamesIfDirty();
-      router.push("/home");
-    } catch {
-      // Keep user on page to retry after failed save.
-    }
-  };
-
   return (
     <main className="relative flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
       <button
-        onClick={() => void handleBack()}
-        disabled={isSavingNames}
+        type="button"
+        onClick={handleBack}
         aria-label="Home"
-        className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+        className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
       >
         <ArrowLeft className="h-5 w-5" />
       </button>
+
       <h1 className="text-primary text-3xl font-bold md:text-4xl">
         Configure Friends!
       </h1>
+
       <div className="w-full max-w-3xl">
         <p className="text-muted-foreground text-center text-base leading-relaxed font-medium text-balance md:text-lg">
-          Please upload pictures of family members, friends or stuffed animals
-          and enter their name. So the child will learn to spell the names of
-          their loved ones.
+          Add your child&rsquo;s friends and family so they can learn to spell
+          their names.
         </p>
       </div>
 
-      <div className="grid w-full max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {avatars.map((avatar, index) => {
-          const status = uploadStatus[avatar.id];
-          const isUploading = status === "uploading";
-          const isDefault = avatar.image.startsWith("/assets/images/avatars/");
-          return (
-            <div
-              key={avatar.id}
-              className="border-border bg-card flex flex-col items-center gap-4 rounded-3xl border-2 p-6 shadow-lg"
-            >
-              <div
-                className={`group border-border bg-muted relative h-32 w-32 overflow-hidden rounded-2xl border-2 transition-all ${
-                  isUploading ? "cursor-wait" : "cursor-pointer"
-                } ${
-                  dragOverId === avatar.id
-                    ? "border-primary ring-primary/40 scale-105 ring-4"
-                    : ""
-                }`}
-                onClick={() => {
-                  if (!isUploading) fileInputRefs.current[index]?.click();
-                }}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  if (isUploading) return;
-                  event.dataTransfer.dropEffect = "copy";
-                  if (dragOverId !== avatar.id) setDragOverId(avatar.id);
-                }}
-                onDragEnter={(event) => {
-                  event.preventDefault();
-                  if (!isUploading) setDragOverId(avatar.id);
-                }}
-                onDragLeave={(event) => {
-                  if (
-                    event.currentTarget.contains(event.relatedTarget as Node)
-                  ) {
-                    return;
-                  }
-                  setDragOverId((prev) => (prev === avatar.id ? null : prev));
-                }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  setDragOverId((prev) => (prev === avatar.id ? null : prev));
-                  if (isUploading) return;
-                  const file = event.dataTransfer.files?.[0];
-                  if (file) void handleImageUpload(avatar.id, file);
-                }}
-              >
-                {isDefault ? (
-                  <Mascot
-                    variant="sign"
-                    size="h-full w-full"
-                    animation="animate-float"
-                    className="p-2"
-                  />
-                ) : (
-                  <Image
-                    src={avatar.image}
-                    alt={avatar.name}
-                    fill
-                    className="object-cover transition-opacity group-hover:opacity-60"
-                    unoptimized // proxy requires auth; Next.js image optimizer can't carry session cookies
-                    onLoad={() => {
-                      setUploadStatus((prev) => {
-                        if (prev[avatar.id] !== "uploading") return prev;
-                        const next = { ...prev };
-                        delete next[avatar.id];
-                        return next;
-                      });
-                    }}
-                  />
-                )}
-                {!isUploading && !status && (
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
-                    <Upload className="text-foreground h-8 w-8" />
-                  </div>
-                )}
-                {isUploading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                    <Loader2 className="h-10 w-10 animate-spin text-white" />
-                  </div>
-                )}
-                {status === "error" && (
-                  <div className="animate-flash-fade pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <div className="rounded-full bg-white/90 p-2 shadow-lg">
-                      <X className="h-10 w-10 text-red-600" strokeWidth={3} />
-                    </div>
-                  </div>
-                )}
-                <input
-                  ref={(element) => {
-                    fileInputRefs.current[index] = element;
-                  }}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={isUploading}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      void handleImageUpload(avatar.id, file);
-                    }
-                    event.target.value = "";
-                  }}
-                />
-              </div>
-              <input
-                type="text"
-                value={avatar.name}
-                onChange={(event) => {
-                  updateAvatarState(
-                    avatar.id,
-                    event.target.value,
-                    avatar.image,
-                  );
-                  setIsNameDirty(true);
-                }}
-                onBlur={() => {
-                  void persistNamesIfDirty();
-                }}
-                className="border-border bg-background text-foreground focus:border-primary w-full rounded-xl border-2 px-4 py-3 text-center text-lg font-semibold transition-colors outline-none"
-                placeholder="Enter name..."
+      {/* Friend list */}
+      <div className="flex w-full max-w-3xl flex-col gap-3">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+        >
+          <SortableContext
+            items={rows.map((r) => r.clientKey)}
+            strategy={verticalListSortingStrategy}
+          >
+            {rows.map((row) => (
+              <SortableRow
+                key={row.clientKey}
+                row={row}
+                onNameChange={onNameChange}
+                onActiveChange={onActiveChange}
+                onImageSelect={onImageSelect}
+                onImageDelete={onImageDelete}
+                onDelete={onDelete}
+                onUndoDelete={onUndoDelete}
+                nameError={nameErrorKeys.has(row.clientKey)}
               />
-            </div>
-          );
-        })}
+            ))}
+          </SortableContext>
+        </DndContext>
+
+        {rows.length === 0 && (
+          <div className="text-muted-foreground flex flex-col items-center gap-4 py-12">
+            <Mascot variant="sign" size="h-24 w-24" animation="animate-float" />
+            <p className="text-lg font-medium">
+              No friends yet — add one below!
+            </p>
+          </div>
+        )}
       </div>
+
+      {/* Validation errors */}
+      {validationErrors.length > 0 && (
+        <div className="w-full max-w-3xl">
+          {validationErrors.map((err) => (
+            <p
+              key={err}
+              className="text-coral text-center text-sm font-semibold"
+            >
+              {err}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* Action buttons */}
+      <div className="flex w-full max-w-3xl items-center justify-center gap-4">
+        <Button
+          variant="secondary"
+          onClick={onAddFriend}
+          className="min-h-12 gap-2 px-6 text-base md:min-h-14"
+        >
+          <Plus className="h-5 w-5" />
+          Add Friend
+        </Button>
+
+        <Button
+          onClick={() => void handleSave()}
+          disabled={!isDirty || isSaving}
+          className="min-h-12 gap-2 px-8 text-base md:min-h-14"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Saving…
+            </>
+          ) : (
+            "Save Changes"
+          )}
+        </Button>
+      </div>
+
+      {/* Unsaved changes dialog */}
+      {showLeaveDialog && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setShowLeaveDialog(false)}
+            className="bg-ink/30 absolute inset-0 backdrop-blur-sm"
+          />
+          <div className="bg-cloud shadow-lift relative z-10 flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl p-6 sm:p-8">
+            <h2 className="text-ink text-center text-xl font-bold">
+              Unsaved Changes
+            </h2>
+            <p className="text-muted-foreground text-center text-base font-medium">
+              You have unsaved changes. Are you sure you want to leave?
+            </p>
+            <div className="flex w-full gap-3">
+              <Button
+                variant="secondary"
+                onClick={() => setShowLeaveDialog(false)}
+                className="min-h-12 flex-1 text-base md:min-h-12"
+              >
+                Stay
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowLeaveDialog(false);
+                  router.push("/home");
+                }}
+                className="min-h-12 flex-1 text-base md:min-h-12"
+              >
+                Leave
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

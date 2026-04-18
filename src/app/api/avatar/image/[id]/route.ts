@@ -33,6 +33,10 @@ export async function GET(
 
   const { imageUrl } = avatar;
 
+  if (!imageUrl) {
+    return new NextResponse('No image', { status: 404 });
+  }
+
   if (imageUrl.startsWith('data:')) {
     const [meta, base64] = imageUrl.split(',');
     const contentType =
