@@ -36,6 +36,7 @@ import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 import { useFriends, type Friend } from "~/lib/friend-context";
 import { sanitizeFriendName } from "~/lib/friend-name";
+import { playSecondaryPress } from "~/lib/sound";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -538,6 +539,7 @@ export function ConfigureScreen() {
     <main className="relative flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
       <button
         type="button"
+        onPointerDown={playSecondaryPress}
         onClick={handleBack}
         aria-label="Home"
         className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"

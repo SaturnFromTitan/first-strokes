@@ -6,6 +6,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Mascot } from "~/components/mascot";
 import type { MascotVariant } from "~/components/mascot";
 import type { Friend } from "~/lib/friend-context";
+import {
+  playCorrectLetter,
+  playWordComplete,
+  playWrongLetter,
+} from "~/lib/sound";
 
 interface LetterGameProps {
   friend: Friend;
@@ -40,11 +45,14 @@ export function LetterGame({ friend, onComplete }: LetterGameProps) {
 
         const nextIndex = activeIndex + 1;
         if (nextIndex >= letters.length) {
+          playWordComplete(activeIndex);
           setTimeout(() => onComplete(), 600);
         } else {
+          playCorrectLetter(activeIndex);
           setActiveIndex(nextIndex);
         }
       } else {
+        playWrongLetter();
         setIsRumbling(false);
         setTimeout(() => setIsRumbling(true), 0);
         setMascotVariant("peek");

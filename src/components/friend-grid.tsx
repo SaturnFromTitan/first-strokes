@@ -8,6 +8,7 @@ import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 import { useFriends } from "~/lib/friend-context";
+import { playSecondaryPress } from "~/lib/sound";
 
 export function FriendGrid() {
   const { friends, isLoading } = useFriends();
@@ -43,6 +44,7 @@ export function FriendGrid() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">
       <button
+        onPointerDown={playSecondaryPress}
         onClick={() => router.push("/home")}
         aria-label="Home"
         className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
