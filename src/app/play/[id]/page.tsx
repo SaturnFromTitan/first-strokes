@@ -7,22 +7,22 @@ import { LetterGame } from "~/components/letter-game";
 import { LoadingPage } from "~/components/loading-page";
 import { SuccessScreen } from "~/components/success-screen";
 import { Button } from "~/components/ui/button";
-import { useAvatars } from "~/lib/avatar-context";
+import { useFriends } from "~/lib/friend-context";
 
-export default function PlayAvatarRoute() {
-  const { avatars, isLoading: isAvatarsLoading } = useAvatars();
+export default function PlayFriendRoute() {
+  const { friends, isLoading: isFriendsLoading } = useFriends();
   const router = useRouter();
   const params = useParams();
   const [completed, setCompleted] = useState(false);
 
-  const avatarId = Number(params.id);
-  const avatar = avatars.find((entry) => entry.id === avatarId);
+  const friendId = Number(params.id);
+  const friend = friends.find((entry) => entry.id === friendId);
 
-  if (isAvatarsLoading) {
+  if (isFriendsLoading) {
     return <LoadingPage />;
   }
 
-  if (!avatar) {
+  if (!friend) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
         <p className="text-foreground text-2xl font-bold">Friend not found</p>
@@ -36,11 +36,11 @@ export default function PlayAvatarRoute() {
   if (completed) {
     return (
       <SuccessScreen
-        avatarName={avatar.name}
+        friendName={friend.name}
         onHome={() => router.push("/play")}
       />
     );
   }
 
-  return <LetterGame avatar={avatar} onComplete={() => setCompleted(true)} />;
+  return <LetterGame friend={friend} onComplete={() => setCompleted(true)} />;
 }

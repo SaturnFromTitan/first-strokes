@@ -7,17 +7,17 @@ import { useRouter } from "next/navigation";
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
-import { useAvatars } from "~/lib/avatar-context";
+import { useFriends } from "~/lib/friend-context";
 
-export function AvatarGrid() {
-  const { avatars, isLoading } = useAvatars();
+export function FriendGrid() {
+  const { friends, isLoading } = useFriends();
   const router = useRouter();
 
   if (isLoading) {
     return <LoadingPage />;
   }
 
-  const activeFriends = avatars.filter((a) => a.isActive);
+  const activeFriends = friends.filter((f) => f.isActive);
 
   if (activeFriends.length === 0) {
     return (
@@ -51,17 +51,17 @@ export function AvatarGrid() {
       </button>
 
       <div className="grid w-full max-w-3xl grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8">
-        {activeFriends.map((avatar) => (
+        {activeFriends.map((friend) => (
           <button
-            key={avatar.id}
-            onClick={() => router.push(`/play/${avatar.id}`)}
+            key={friend.id}
+            onClick={() => router.push(`/play/${friend.id}`)}
             className="flex flex-col items-center gap-3 transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
             <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">
-              {avatar.image ? (
+              {friend.image ? (
                 <Image
-                  src={avatar.image}
-                  alt={avatar.name}
+                  src={friend.image}
+                  alt={friend.name}
                   fill
                   className="object-cover"
                   unoptimized

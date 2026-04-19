@@ -34,8 +34,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
-import { useAvatars, type Avatar } from "~/lib/avatar-context";
-import { sanitizeAvatarName } from "~/lib/avatar-name";
+import { useFriends, type Friend } from "~/lib/friend-context";
+import { sanitizeFriendName } from "~/lib/friend-name";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -69,14 +69,14 @@ function makeClientKey() {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function avatarsToRows(avatars: Avatar[]): FriendRow[] {
-  return avatars.map((a) => ({
-    id: a.id,
-    clientKey: `saved_${a.id}`,
-    name: a.name,
-    isActive: a.isActive,
-    order: a.order,
-    imageSrc: a.image,
+function friendsToRows(friends: Friend[]): FriendRow[] {
+  return friends.map((f) => ({
+    id: f.id,
+    clientKey: `saved_${f.id}`,
+    name: f.name,
+    isActive: f.isActive,
+    order: f.order,
+    imageSrc: f.image,
     pendingFile: null,
     imageAction: "keep" as const,
     markedForDeletion: false,
@@ -220,7 +220,7 @@ function SortableRow({
         type="text"
         value={row.name}
         onChange={(e) =>
-          onNameChange(row.clientKey, sanitizeAvatarName(e.target.value))
+          onNameChange(row.clientKey, sanitizeFriendName(e.target.value))
         }
         disabled={row.markedForDeletion}
         placeholder="Name..."
@@ -272,7 +272,7 @@ function SortableRow({
 // ---------------------------------------------------------------------------
 
 export function ConfigureScreen() {
-  const { avatars, isLoading, refreshAvatars } = useAvatars();
+  const { friends, isLoading, refreshFriends } = useFriends();
   const router = useRouter();
 
   const [rows, setRows] = useState<FriendRow[]>([]);
@@ -287,12 +287,12 @@ export function ConfigureScreen() {
 
   // Initialise rows from context.
   useEffect(() => {
-    if (avatars.length > 0 || !isLoading) {
-      const initial = avatarsToRows(avatars);
+    if (friends.length > 0 || !isLoading) {
+      const initial = friendsToRows(friends);
       setRows(initial);
       setSavedSnapshot(initial);
     }
-  }, [avatars, isLoading]);
+  }, [friends, isLoading]);
 
   // Cleanup object URLs on unmount.
   useEffect(() => {
@@ -490,11 +490,11 @@ export function ConfigureScreen() {
       for (const row of changedFriends) {
         if (row.imageAction === "upload" && row.pendingFile) {
           const key = row.id ? `image_${row.id}` : `image_${row.clientKey}`;
-          formData.append(key, row.pendingFile, "avatar.webp");
+          formData.append(key, row.pendingFile, "friend.webp");
         }
       }
 
-      const res = await fetch("/api/avatar/save", {
+      const res = await fetch("/api/friend/save", {
         method: "POST",
         body: formData,
       });
@@ -505,7 +505,7 @@ export function ConfigureScreen() {
       }
 
       // Refresh context with server state, then go home.
-      await refreshAvatars();
+      await refreshFriends();
       router.push("/home");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to save";

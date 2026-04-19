@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
-import { avatars } from '~/server/db/schema';
+import { friends } from '~/server/db/schema';
 
 export async function GET(
   _request: Request,
@@ -18,20 +18,20 @@ export async function GET(
   }
 
   const { id } = await params;
-  const avatarId = Number(id);
-  if (Number.isNaN(avatarId)) {
-    return new NextResponse('Invalid avatar id', { status: 400 });
+  const friendId = Number(id);
+  if (Number.isNaN(friendId)) {
+    return new NextResponse('Invalid friend id', { status: 400 });
   }
 
-  const avatar = await db.query.avatars.findFirst({
-    where: and(eq(avatars.id, avatarId), eq(avatars.userId, userId)),
+  const friend = await db.query.friends.findFirst({
+    where: and(eq(friends.id, friendId), eq(friends.userId, userId)),
   });
 
-  if (!avatar) {
+  if (!friend) {
     return new NextResponse('Not found', { status: 404 });
   }
 
-  const { imageUrl } = avatar;
+  const { imageUrl } = friend;
 
   if (!imageUrl) {
     return new NextResponse('No image', { status: 404 });

@@ -7,7 +7,7 @@ import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 
 interface SuccessScreenProps {
-  avatarName: string;
+  friendName: string;
   onHome: () => void;
 }
 
@@ -101,7 +101,7 @@ function CelebrationEffects({
 }
 
 export function SuccessScreen({
-  avatarName: _avatarName,
+  friendName: _friendName,
   onHome,
 }: SuccessScreenProps) {
   const [confetti, setConfetti] = useState<ConfettiPiece[]>([]);

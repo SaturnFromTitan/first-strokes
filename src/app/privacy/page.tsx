@@ -72,7 +72,7 @@ export default function PrivacyPolicyPage() {
         <h2>Data Storage and Security</h2>
         <p>
           Your data is stored on secure, industry-standard cloud infrastructure.
-          Avatar images are stored in cloud storage, and account data is stored
+          Friend images are stored in cloud storage, and account data is stored
           in a managed database. We use HTTPS for all data transmission.
         </p>
       </section>

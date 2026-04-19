@@ -5,15 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Mascot } from "~/components/mascot";
 import type { MascotVariant } from "~/components/mascot";
-import type { Avatar } from "~/lib/avatar-context";
+import type { Friend } from "~/lib/friend-context";
 
 interface LetterGameProps {
-  avatar: Avatar;
+  friend: Friend;
   onComplete: () => void;
 }
 
-export function LetterGame({ avatar, onComplete }: LetterGameProps) {
-  const letters = avatar.name.toUpperCase().split("");
+export function LetterGame({ friend, onComplete }: LetterGameProps) {
+  const letters = friend.name.toUpperCase().split("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [completedLetters, setCompletedLetters] = useState<boolean[]>(
     new Array(letters.length).fill(false),
@@ -84,10 +84,10 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
         className={`flex flex-col items-center justify-center gap-8 ${isRumbling ? "animate-rumble" : ""}`}
       >
         <div className="border-primary bg-card relative h-48 w-48 overflow-hidden rounded-3xl border-4 shadow-xl sm:h-60 sm:w-60">
-          {avatar.image ? (
+          {friend.image ? (
             <Image
-              src={avatar.image}
-              alt={avatar.name}
+              src={friend.image}
+              alt={friend.name}
               fill
               className="object-cover"
               draggable={false}

@@ -5,7 +5,7 @@ import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 
 import { AuthProvider } from "~/lib/auth-context";
-import { AvatarProvider } from "~/lib/avatar-context";
+import { FriendProvider } from "~/lib/friend-context";
 
 export function Providers({
   children,
@@ -17,7 +17,7 @@ export function Providers({
   return (
     <SessionProvider session={session}>
       <AuthProvider>
-        <AvatarProvider>{children}</AvatarProvider>
+        <FriendProvider>{children}</FriendProvider>
       </AuthProvider>
     </SessionProvider>
   );

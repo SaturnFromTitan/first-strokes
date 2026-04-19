@@ -43,20 +43,6 @@ function collectTasks(): ImageTask[] {
     }
   }
 
-  // Default avatars — 600px wide
-  const avatarDir = path.join(SOURCE_DIR, 'avatars');
-  if (fs.existsSync(avatarDir)) {
-    for (const file of fs.readdirSync(avatarDir)) {
-      const ext = path.extname(file);
-      const base = path.basename(file, ext);
-      tasks.push({
-        src: path.join(avatarDir, file),
-        dest: path.join(OUTPUT_DIR, 'avatars', `${base}.webp`),
-        width: 600,
-      });
-    }
-  }
-
   return tasks;
 }
 
