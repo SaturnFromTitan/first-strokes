@@ -470,7 +470,7 @@ Rough order, smallest blast radius first:
 5. ~~Add background blob layer.~~ ✅
 6. ~~Mascot presence on home, game, and success (requires mascot variants — idle, wave, cheer, peek, dance, sign).~~ ✅
 7. ~~Sound toggle + sound pack.~~
-8. Reduced-motion pass.
+8. ~~Reduced-motion pass.~~ ✅
 9. Contrast + keyboard audit.
 
 ---

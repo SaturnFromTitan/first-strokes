@@ -253,7 +253,22 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-breathe,
   .animate-drift,
-  .animate-mascot-dance {
+  .animate-mascot-dance,
+  .animate-float,
+  .animate-wiggle-loop,
+  .animate-sparkle {
     animation: none;
+  }
+  .animate-wiggle {
+    animation-duration: 0.2s;
+  }
+  .animate-rumble {
+    animation-duration: 0.1s;
+  }
+  .animate-pop-in {
+    animation-duration: 0.2s;
+  }
+  .animate-flash-fade {
+    animation-duration: 0.8s;
   }
 }
