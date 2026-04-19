@@ -32,7 +32,7 @@ The purple monkey is the brand's face.
   - **Login:** large hero, floating animation.
   - **Home:** center stage above the Play + Settings button row. Waves on load (after ~2 s delay) and every ~10 s idle, with looping wiggle animation (0.9 s), then returns to idle float.
   - **Game:** below the letters. Idle float; swaps to `cheer` on correct key (~600 ms), `peek` on wrong key (~500 ms), then back to idle.
-  - **Success:** center stage, dancing continuously (`mascot-dance` keyframe) with confetti + sparkles.
+  - **Success:** center stage, dancing continuously (`mascot-dance` keyframe) with sparkles.
   - **Configure:** `sign` variant shown on friend tiles that have no uploaded image.
   - **Friend grid:** not present (kid chooses a friend, Momo waits).
 - **Never:** angry, disappointed, or lecturing. Momo's worst expression is a mild "oops".
@@ -119,9 +119,9 @@ This section is a self-contained brief. A designer should be able to produce all
 #### Variant 5: `dance`
 
 **Filename:** `public/assets/images/mascot/dance.webp`
-**Used in:** success screen, loops continuously while confetti falls.
+**Used in:** success screen, loops continuously.
 **Pose:** Momo dancing — knees bent, body twisted slightly, **one arm up, one arm out to the side**. Keyboard may be shrunk and tilted playfully at Momo's feet (this is the one frame where keyboard can break its usual static position — Momo is celebrating, not typing).
-**Face:** Biggest smile of the set. Open mouth, tongue, closed-squint happy eyes. Optional: one tiny sparkle accent (sunshine `#FFC13D` OR mint `#5BC79A`, not both — confetti in the UI adds its own colors).
+**Face:** Biggest smile of the set. Open mouth, tongue, closed-squint happy eyes. Optional: one tiny sparkle accent (sunshine `#FFC13D` OR mint `#5BC79A`, not both — sparkles in the UI adds its own colors).
 **Emotional register:** "We did it!!"
 **CSS animation applied:** `mascot-dance` keyframe — rotate ±6° + scale 1 ↔ 1.05, 1.2 s loop.
 
@@ -156,7 +156,7 @@ This section is a self-contained brief. A designer should be able to produce all
 |---|---|---|
 | `--primary` | `262 60% 55%` | Brand purple. Primary actions, active letters, focus rings. |
 | `--primary-soft` | `262 70% 92%` | Backgrounds, pressed states, surfaces that belong to the primary family. |
-| `--sunshine` | `42 100% 62%` | Success highlights, confetti accents. |
+| `--sunshine` | `42 100% 62%` | Success highlights. |
 | `--mint` | `158 55% 55%` | Correct/completed state. |
 | `--coral` | `6 85% 68%` | Gentle error feedback only. Never as a primary surface. |
 | `--cream` | `44 100% 97%` | Page background. |
@@ -169,7 +169,7 @@ Rule: **2 primaries (purple, cream) + 2 accents (sunshine, mint) + 1 signal (cor
 ### 3.2 Usage rules
 
 - **Purple = "this is for you".** Primary buttons, active elements, branding.
-- **Sunshine = "well done!"** Confetti highlights, sparkle accents.
+- **Sunshine = "well done!"** Sparkle accents.
 - **Mint = "correct!"** Completed letters, success ticks.
 - **Coral = "try again".** Only in transient error feedback (shake + coral glow), never static.
 - **Cream is the stage; cloud is the card.** Never flip them.
@@ -286,10 +286,7 @@ Any destructive or account-level action (delete account, sign out, settings) sit
 
 ### 7.1 Primitives (in `globals.css`)
 
-`float`, `wiggle`, `wiggle-loop`, `rumble`, `pop-in`, `confetti-fall`, `sparkle`, `flash-fade`, `mascot-dance`, `breathe`, `drift`.
-
-Future:
-- `pulse-ring` — an expanding ring behind the active letter. Guides the eye.
+`float`, `wiggle`, `wiggle-loop`, `rumble`, `pop-in`, `sparkle`, `flash-fade`, `mascot-dance`, `breathe`, `drift`.
 
 ### 7.2 Rules
 
@@ -329,7 +326,7 @@ Sound is the second voice of the game — visuals say *what*, sound says *how it
 - Typing on pending letters before the active one (would become rapid-fire chaos).
 - Idle mascot float / breathing button.
 - Mascot wave on home — wave is visual-only.
-- Confetti / sparkle on success — jingle carries the celebration; extra layers muddied it.
+- Sparkle on success — jingle carries the celebration; extra layers muddied it.
 - Screen transitions — silent route changes feel calmer than whooshes.
 - Hover (desktop) — hover is silent, press is the moment.
 
@@ -421,7 +418,7 @@ Visual weight ratio: **~70% Momo, ~20% button row, ~10% everything else.**
 ### 9.6 Success
 
 - Dancing Momo center stage (`mascot-dance` animation, looping).
-- Confetti + sparkles fill the background.
+- Sparkles fill the background.
 - Single round icon-only Home button below Momo. No text on button or screen.
 - Momo's dance is the celebration.
 
@@ -472,7 +469,7 @@ Rough order, smallest blast radius first:
 4. ~~Letter game: remove instruction text, add pulse-ring on active letter, soften wrong-key feedback.~~ _(instruction text removed; pulse-ring and wrong-key softening reverted per user preference — screen shake kept)_ ✅
 5. ~~Add background blob layer.~~ ✅
 6. ~~Mascot presence on home, game, and success (requires mascot variants — idle, wave, cheer, peek, dance, sign).~~ ✅
-7. Sound toggle + sound pack.
+7. ~~Sound toggle + sound pack.~~
 8. Parent gate modal + settings drawer.
 9. Reduced-motion pass.
 10. Contrast + keyboard audit.

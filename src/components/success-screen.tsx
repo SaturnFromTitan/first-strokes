@@ -12,38 +12,10 @@ interface SuccessScreenProps {
   onHome: () => void;
 }
 
-const CONFETTI_COLORS = [
-  "hsl(262, 60%, 55%)",
-  "hsl(36, 100%, 60%)",
-  "hsl(160, 60%, 50%)",
-  "hsl(340, 70%, 60%)",
-  "hsl(200, 70%, 55%)",
-];
-
-interface ConfettiPiece {
-  id: number;
-  left: number;
-  color: string;
-  delay: number;
-  duration: number;
-  size: number;
-}
-
 interface SparklePiece {
   id: number;
   left: number;
   top: number;
-}
-
-function generateConfetti(): ConfettiPiece[] {
-  return Array.from({ length: 30 }, (_, index) => ({
-    id: index,
-    left: Math.random() * 100,
-    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]!,
-    delay: Math.random() * 2,
-    duration: 2 + Math.random() * 3,
-    size: 8 + Math.random() * 12,
-  }));
 }
 
 function generateSparkles(): SparklePiece[] {
@@ -54,29 +26,9 @@ function generateSparkles(): SparklePiece[] {
   }));
 }
 
-function CelebrationEffects({
-  confetti,
-  sparkles,
-}: {
-  confetti: ConfettiPiece[];
-  sparkles: SparklePiece[];
-}) {
+function CelebrationEffects({ sparkles }: { sparkles: SparklePiece[] }) {
   return (
     <>
-      {confetti.map((piece) => (
-        <div
-          key={piece.id}
-          className="animate-confetti pointer-events-none absolute top-0 rounded-full"
-          style={{
-            left: `${piece.left}%`,
-            width: piece.size,
-            height: piece.size,
-            backgroundColor: piece.color,
-            animationDelay: `${piece.delay}s`,
-            animationDuration: `${piece.duration}s`,
-          }}
-        />
-      ))}
       {sparkles.map((piece) => (
         <div
           key={`sparkle-${piece.id}`}
@@ -105,18 +57,16 @@ export function SuccessScreen({
   friendName: _friendName,
   onHome,
 }: SuccessScreenProps) {
-  const [confetti, setConfetti] = useState<ConfettiPiece[]>([]);
   const [sparkles, setSparkles] = useState<SparklePiece[]>([]);
 
   useEffect(() => {
-    setConfetti(generateConfetti());
     setSparkles(generateSparkles());
     playSuccessJingle();
   }, []);
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden p-6 select-none">
-      <CelebrationEffects confetti={confetti} sparkles={sparkles} />
+      <CelebrationEffects sparkles={sparkles} />
 
       <Mascot
         variant="dance"
