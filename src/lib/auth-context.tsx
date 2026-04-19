@@ -14,7 +14,7 @@ interface User {
   id: string;
   name: string;
   email: string;
-  avatar: string;
+  image: string;
 }
 
 interface AuthContextType {
@@ -31,7 +31,7 @@ const DEV_USER: User = {
   id: DEV_USER_ID,
   name: "Dev User",
   email: "dev@localhost",
-  avatar: "",
+  image: "",
 };
 
 function sessionToUser(session: {
@@ -46,7 +46,7 @@ function sessionToUser(session: {
     id: session.user.id,
     name: session.user.name ?? "Player",
     email: session.user.email ?? "",
-    avatar: session.user.image ?? "",
+    image: session.user.image ?? "",
   };
 }
 

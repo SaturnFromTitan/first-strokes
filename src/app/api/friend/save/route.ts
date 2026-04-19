@@ -3,17 +3,17 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 
 import { isAuthDisabled } from '~/lib/dev-mode';
-import { sanitizeAvatarName } from '~/lib/avatar-name';
+import { sanitizeFriendName } from '~/lib/friend-name';
 import {
   ALLOWED_CONTENT_TYPES,
   MAX_FILE_SIZE_BYTES,
 } from '~/lib/upload-constants';
 import { getAuthSession } from '~/server/auth-session';
 import { db } from '~/server/db';
-import { avatars } from '~/server/db/schema';
+import { friends } from '~/server/db/schema';
 import {
-  PROCESSED_AVATAR_CONTENT_TYPE,
-  processAvatarImage,
+  PROCESSED_FRIEND_IMAGE_CONTENT_TYPE,
+  processFriendImage,
 } from '~/server/image-processing';
 
 export const maxDuration = 30;
@@ -41,10 +41,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'Invalid form data' }, { status: 400 });
   }
 
-  let friends: FriendPayload[];
+  let payloads: FriendPayload[];
   let deletions: number[];
   try {
-    friends = JSON.parse(
+    payloads = JSON.parse(
       (formData.get('friends') as string) || '[]',
     ) as FriendPayload[];
     deletions = JSON.parse(
@@ -58,8 +58,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // Validate non-empty names.
-  for (const friend of friends) {
-    const sanitized = sanitizeAvatarName(friend.name);
+  for (const friend of payloads) {
+    const sanitized = sanitizeFriendName(friend.name);
     if (!sanitized) {
       return NextResponse.json(
         { error: 'All friends must have a name' },
@@ -70,7 +70,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // Validate image files.
-  for (const friend of friends) {
+  for (const friend of payloads) {
     if (friend.imageAction !== 'upload') continue;
     const key = friend.id ? `image_${friend.id}` : `image_${friend.tempId}`;
     const file = formData.get(key);
@@ -97,17 +97,17 @@ export async function POST(request: Request): Promise<NextResponse> {
   // Compute active count to enforce max 6.
   // We need the full current state to know how many existing active friends
   // are NOT being touched by this request.
-  const existingAvatars = await db.query.avatars.findMany({
-    where: eq(avatars.userId, userId),
+  const existingFriends = await db.query.friends.findMany({
+    where: eq(friends.userId, userId),
   });
 
-  const updatedIds = new Set(friends.filter((f) => f.id).map((f) => f.id!));
+  const updatedIds = new Set(payloads.filter((f) => f.id).map((f) => f.id!));
   const deletedIds = new Set(deletions);
 
-  const untouchedActiveCount = existingAvatars.filter(
-    (a) => a.isActive && !updatedIds.has(a.id) && !deletedIds.has(a.id),
+  const untouchedActiveCount = existingFriends.filter(
+    (f) => f.isActive && !updatedIds.has(f.id) && !deletedIds.has(f.id),
   ).length;
-  const payloadActiveCount = friends.filter((f) => f.isActive).length;
+  const payloadActiveCount = payloads.filter((f) => f.isActive).length;
 
   if (untouchedActiveCount + payloadActiveCount > 6) {
     return NextResponse.json(
@@ -119,63 +119,63 @@ export async function POST(request: Request): Promise<NextResponse> {
   // Delete friends.
   if (deletions.length > 0) {
     // Clean up blob storage for deleted friends.
-    const toDelete = existingAvatars.filter(
-      (a) => deletedIds.has(a.id) && a.imageUrl,
+    const toDelete = existingFriends.filter(
+      (f) => deletedIds.has(f.id) && f.imageUrl,
     );
-    for (const avatar of toDelete) {
+    for (const friend of toDelete) {
       if (
-        avatar.imageUrl &&
-        avatar.imageUrl.startsWith('https://') &&
+        friend.imageUrl &&
+        friend.imageUrl.startsWith('https://') &&
         !isAuthDisabled()
       ) {
         try {
-          await del(avatar.imageUrl);
+          await del(friend.imageUrl);
         } catch (error) {
-          console.error(`Failed to delete blob for avatar ${avatar.id}`, error);
+          console.error(`Failed to delete blob for friend ${friend.id}`, error);
         }
       }
     }
 
     await db
-      .delete(avatars)
-      .where(and(eq(avatars.userId, userId), inArray(avatars.id, deletions)));
+      .delete(friends)
+      .where(and(eq(friends.userId, userId), inArray(friends.id, deletions)));
   }
 
   // Process updates and creates.
-  for (const friend of friends) {
-    let avatarId: number;
+  for (const friend of payloads) {
+    let friendId: number;
 
     if (friend.id) {
       // Update existing friend.
       const [existing] = await db
-        .select({ id: avatars.id })
-        .from(avatars)
-        .where(and(eq(avatars.id, friend.id), eq(avatars.userId, userId)))
+        .select({ id: friends.id })
+        .from(friends)
+        .where(and(eq(friends.id, friend.id), eq(friends.userId, userId)))
         .limit(1);
       if (!existing) continue;
-      avatarId = friend.id;
+      friendId = friend.id;
 
       await db
-        .update(avatars)
+        .update(friends)
         .set({
           name: friend.name,
           isActive: friend.isActive,
           order: friend.order,
         })
-        .where(and(eq(avatars.id, avatarId), eq(avatars.userId, userId)));
+        .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
     } else {
       // Create new friend.
       const [inserted] = await db
-        .insert(avatars)
+        .insert(friends)
         .values({
           userId,
           name: friend.name,
           order: friend.order,
           isActive: friend.isActive,
         })
-        .returning({ id: avatars.id });
+        .returning({ id: friends.id });
       if (!inserted) continue;
-      avatarId = inserted.id;
+      friendId = inserted.id;
     }
 
     // Handle image actions.
@@ -183,17 +183,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       const key = friend.id ? `image_${friend.id}` : `image_${friend.tempId}`;
       const file = formData.get(key) as File;
       const inputBuffer = Buffer.from(await file.arrayBuffer());
-      const processed = await processAvatarImage(inputBuffer);
+      const processed = await processFriendImage(inputBuffer);
 
       let imageUrl: string;
       if (isAuthDisabled()) {
         const base64 = processed.toString('base64');
-        imageUrl = `data:${PROCESSED_AVATAR_CONTENT_TYPE};base64,${base64}`;
+        imageUrl = `data:${PROCESSED_FRIEND_IMAGE_CONTENT_TYPE};base64,${base64}`;
       } else {
-        const pathname = `${userId}/${avatarId}.webp`;
+        const pathname = `${userId}/${friendId}.webp`;
         const blob = await put(pathname, processed, {
           access: 'private',
-          contentType: PROCESSED_AVATAR_CONTENT_TYPE,
+          contentType: PROCESSED_FRIEND_IMAGE_CONTENT_TYPE,
           addRandomSuffix: false,
           allowOverwrite: true,
         });
@@ -201,12 +201,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       }
 
       await db
-        .update(avatars)
+        .update(friends)
         .set({ imageUrl })
-        .where(and(eq(avatars.id, avatarId), eq(avatars.userId, userId)));
+        .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
     } else if (friend.imageAction === 'delete') {
       // Delete image but keep the friend.
-      const existing = existingAvatars.find((a) => a.id === friend.id);
+      const existing = existingFriends.find((f) => f.id === friend.id);
       if (
         existing?.imageUrl &&
         existing.imageUrl.startsWith('https://') &&
@@ -215,33 +215,33 @@ export async function POST(request: Request): Promise<NextResponse> {
         try {
           await del(existing.imageUrl);
         } catch (error) {
-          console.error(`Failed to delete blob for avatar ${friend.id}`, error);
+          console.error(`Failed to delete blob for friend ${friend.id}`, error);
         }
       }
       await db
-        .update(avatars)
+        .update(friends)
         .set({ imageUrl: null })
-        .where(and(eq(avatars.id, avatarId), eq(avatars.userId, userId)));
+        .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
     }
   }
 
   // Return full updated list.
-  const updatedAvatars = await db.query.avatars.findMany({
-    where: eq(avatars.userId, userId),
-    orderBy: avatars.order,
+  const updatedFriends = await db.query.friends.findMany({
+    where: eq(friends.userId, userId),
+    orderBy: friends.order,
   });
 
   return NextResponse.json({
-    friends: updatedAvatars.map((a) => ({
-      id: a.id,
-      name: a.name,
-      image: a.imageUrl
-        ? a.imageUrl.startsWith('/')
-          ? a.imageUrl
-          : `/api/avatar/image/${a.id}?v=${a.updatedAt.getTime()}`
+    friends: updatedFriends.map((f) => ({
+      id: f.id,
+      name: f.name,
+      image: f.imageUrl
+        ? f.imageUrl.startsWith('/')
+          ? f.imageUrl
+          : `/api/friend/image/${f.id}?v=${f.updatedAt.getTime()}`
         : null,
-      isActive: a.isActive,
-      order: a.order,
+      isActive: f.isActive,
+      order: f.order,
     })),
   });
 }

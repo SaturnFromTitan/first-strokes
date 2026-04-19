@@ -70,8 +70,8 @@ export const verificationTokens = createTable(
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
 
-export const avatars = createTable(
-  'avatar',
+export const friends = createTable(
+  'friend',
   {
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
     userId: text()
@@ -90,18 +90,18 @@ export const avatars = createTable(
       .$onUpdate(() => new Date()),
   },
   (t) => [
-    index('avatar_user_id_idx').on(t.userId),
-    index('avatar_user_order_idx').on(t.userId, t.order),
+    index('friend_user_id_idx').on(t.userId),
+    index('friend_user_order_idx').on(t.userId, t.order),
   ],
 );
 
 export const usersRelations = relations(users, ({ many }) => ({
-  avatars: many(avatars),
+  friends: many(friends),
 }));
 
-export const avatarsRelations = relations(avatars, ({ one }) => ({
+export const friendsRelations = relations(friends, ({ one }) => ({
   user: one(users, {
-    fields: [avatars.userId],
+    fields: [friends.userId],
     references: [users.id],
   }),
 }));
