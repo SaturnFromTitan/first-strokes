@@ -149,7 +149,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
             className="min-h-14 justify-start px-5 text-base md:min-h-14"
           >
             <Users className="h-5 w-5" />
-            Configuration
+            Configure Friends
           </Button>
 
           <Button

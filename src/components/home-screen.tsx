@@ -2,7 +2,7 @@
 
 import { Play, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Mascot } from "~/components/mascot";
 import { SettingsModal } from "~/components/settings-modal";
@@ -16,11 +16,6 @@ export function HomeScreen() {
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [waving, setWaving] = useState(false);
-  const settingsOpenRef = useRef(false);
-
-  useEffect(() => {
-    settingsOpenRef.current = settingsOpen;
-  }, [settingsOpen]);
 
   useEffect(() => {
     if (document.fullscreenElement) void document.exitFullscreen?.();
@@ -39,17 +34,10 @@ export function HomeScreen() {
     };
 
     const wave = () => {
-      // Skip while Momo hidden — tab backgrounded or settings modal covering stage.
-      if (document.hidden || settingsOpenRef.current) {
-        scheduleNext();
-        return;
-      }
       setWaving(true);
       schedule(() => setWaving(false), WAVE_DURATION);
-      schedule(scheduleNext, WAVE_DURATION);
+      schedule(() => schedule(wave, IDLE_WAVE_DELAY), WAVE_DURATION);
     };
-
-    const scheduleNext = () => schedule(wave, IDLE_WAVE_DELAY);
 
     schedule(wave, INITIAL_WAVE_DELAY);
 
