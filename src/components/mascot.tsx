@@ -47,6 +47,7 @@ export function Mascot({
         alt=""
         fill
         sizes="256px"
+        draggable={false}
         className="object-contain object-bottom"
         style={offset ? { transform: `translateY(-${offset}%)` } : undefined}
         priority={priority}

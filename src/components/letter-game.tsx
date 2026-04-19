@@ -90,6 +90,7 @@ export function LetterGame({ avatar, onComplete }: LetterGameProps) {
               alt={avatar.name}
               fill
               className="object-cover"
+              draggable={false}
               unoptimized
               priority
             />
