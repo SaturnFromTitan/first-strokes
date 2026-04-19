@@ -43,20 +43,6 @@ function collectTasks(): ImageTask[] {
     }
   }
 
-  // Default friend images — 600px wide
-  const friendDir = path.join(SOURCE_DIR, 'friends');
-  if (fs.existsSync(friendDir)) {
-    for (const file of fs.readdirSync(friendDir)) {
-      const ext = path.extname(file);
-      const base = path.basename(file, ext);
-      tasks.push({
-        src: path.join(friendDir, file),
-        dest: path.join(OUTPUT_DIR, 'friends', `${base}.webp`),
-        width: 600,
-      });
-    }
-  }
-
   return tasks;
 }
 
