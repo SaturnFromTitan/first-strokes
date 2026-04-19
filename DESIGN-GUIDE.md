@@ -309,7 +309,7 @@ Sound is the second voice of the game — visuals say *what*, sound says *how it
 - **Warm and wooden, not digital.** Marimba, xylophone, kalimba, soft bells — never synth beeps, never retro 8-bit blips, never UI "pops" from a stock library.
 - **Major key, never minor.** Even the "oops" sound is playful, not sad.
 - **No voice, no speech, no sampled human laughter.** The app stays language-agnostic (§2 pillar 3).
-- **Short.** Reaction sounds ≤ 300 ms. Idle/ambient cues ≤ 600 ms. Success jingle ≤ 1.2 s.
+- **Short.** Reaction sounds ≤ 300 ms. Idle/ambient cues ≤ 600 ms. Success jingle ≤ 1.5 s.
 - **Quiet by default.** Master output around −12 dBFS so a stacked burst of sounds never startles.
 
 ### 8.2 Sound map
@@ -317,11 +317,11 @@ Sound is the second voice of the game — visuals say *what*, sound says *how it
 | Event | Sound | Duration | Notes |
 |---|---|---|---|
 | Correct letter | Marimba note, **pitch rising with each correct letter in the current word** (C4 → rises a whole step per letter, caps at C6 then wraps) | ~220 ms | The rise is the reward — kid hears progress climbing toward the word's end. |
-| Word complete | 3-note ascending marimba arpeggio (root → third → fifth) | ~450 ms | Plays instead of the final letter ding — signals "done!" |
-| Wrong letter | Soft kalimba "boop", fixed low pitch (A3), very short decay | ~180 ms | Never buzzer. Never descending glissando. |
-| Button press (primary) | Rounded wooden "tock", mid pitch | ~120 ms | Paired with the `scale(0.96)` press animation. |
-| Button press (secondary / icon) | Quieter tap, higher pitch | ~100 ms | Distinguishable from primary so blind-tapping still gives feedback. |
-| Success screen jingle | Short celebratory motif, 4-6 notes, major key | ~1.2 s | One-shot on screen entry. Does not loop. |
+| Word complete | Ascending major arpeggio (root → third → fifth → octave crown), rooted at the next staircase step | ~840 ms | Plays instead of the final letter ding — signals "done!" The octave crown is the climax. |
+| Wrong letter | Soft triangle "boop", low pitch (A3 with a ~3-semitone downward inflection) | ~180 ms | Inflection reads as a gentle "oh-well", not a buzzer. Never a dramatic descending sweep. |
+| Button press (primary) | Rounded wooden "tock", low pitch (D3) | ~120 ms | Paired with the `scale(0.96)` press animation. |
+| Button press (secondary / icon) | Quieter tap, one octave higher (D4) | ~100 ms | Distinguishable from primary so blind-tapping still gives feedback. |
+| Success screen jingle | 4-note ascending major motif (C5 → E5 → G5 → C6), last note held | ~1.45 s | One-shot on screen entry. Does not loop. |
 | Settings / modal open | Subtle upward sweep | ~200 ms | Paired with modal fade-in. |
 | Settings / modal close | Same sweep reversed | ~200 ms | |
 
@@ -350,12 +350,11 @@ This pattern is the single most important sound decision in the app. It turns ty
 - **Single master toggle** in the settings modal (§9.2) — on/off only. No per-category sliders (complexity not appropriate for this audience).
 - Defaults **on** on first run. State persists in `localStorage` (key `fs.sound.enabled`).
 - Toggle affects all sound immediately — no fade-out grace period.
-- No top-right persistent mute button (removed — lives in settings instead, per current home-screen layout).
+- Turning sound back on plays the secondary-press tap as confirmation. Turning off is silent.
 
 ### 8.5 Autoplay policy
 
-- Browsers block audio until the first user gesture. The `AudioContext` must be created/resumed inside the first interaction (e.g., the Play button press on home). Before that gesture, sound is silently disabled — no error, no prompt.
-- On the game screen, the first keystroke is sufficient to unlock audio if Play didn't already.
+- Browsers block audio until the first user gesture. A global listener on `pointerdown`, `keydown`, and `touchstart` resumes the `AudioContext` on the first interaction anywhere in the app. Before that gesture, every `play*()` call is a silent no-op — no error, no prompt.
 
 ### 8.6 Accessibility
 
