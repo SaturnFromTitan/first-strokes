@@ -30,7 +30,7 @@ The purple monkey is the brand's face.
 - **Role:** co-player, not teacher. Momo sits *with* the child, not in front of them.
 - **Appearances:**
   - **Login:** large hero, floating animation.
-  - **Home:** center stage above Play button. Waves on load and every ~10 s idle, with looping wiggle animation (0.9 s).
+  - **Home:** center stage above the Play + Settings button row. Waves on load (after ~2 s delay) and every ~10 s idle, with looping wiggle animation (0.9 s), then returns to idle float.
   - **Game:** below the letters. Idle float; swaps to `cheer` on correct key (~600 ms), `peek` on wrong key (~500 ms), then back to idle.
   - **Success:** center stage, dancing continuously (`mascot-dance` keyframe) with confetti + sparkles.
   - **Configure:** `sign` variant shown on friend tiles that have no uploaded image.
@@ -329,12 +329,15 @@ Sound defaults to **on** on first run, but state persists in localStorage after.
 ### 9.2 Home
 
 - **Momo is the hero** — large, center stage (192 px mobile, 256 px desktop). Waves on load (after ~2 s delay) and every ~10 s idle with looping wiggle (0.9 s), then returns to idle float.
-- **Compact round Play button** below Momo — icon only, no text. Circle shape, breathing animation.
-- Settings gear icon button in top-right corner (parent affordance).
-- Destructive actions (delete account, sign out) behind settings modal with parent gate.
+- **Two round icon-only buttons in a row below Momo**, side by side with generous gap:
+  - **Play** (primary) — purple fill, cloud icon, breathing animation. Pressing enters fullscreen and routes to the game.
+  - **Settings** (secondary) — cloud fill, purple icon, outlined. Opens settings modal.
+- Both buttons same size: 80 px mobile, 96 px desktop. Icon only, no text labels.
+- On mount, the screen exits fullscreen if currently fullscreen (so returning from game lands in normal view).
+- Destructive actions (delete account, sign out) live behind the settings modal with parent gate.
 - No title text on this screen.
 
-Visual weight ratio: **~70% Momo, ~20% Play button, ~10% everything else.**
+Visual weight ratio: **~70% Momo, ~20% button row, ~10% everything else.**
 
 ### 9.3 Configure (parent surface)
 
