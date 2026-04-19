@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
+import { playSuccessJingle } from "~/lib/sound";
 
 interface SuccessScreenProps {
   friendName: string;
@@ -110,6 +111,7 @@ export function SuccessScreen({
   useEffect(() => {
     setConfetti(generateConfetti());
     setSparkles(generateSparkles());
+    playSuccessJingle();
   }, []);
 
   return (

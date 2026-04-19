@@ -3,9 +3,27 @@
 import type { ReactNode } from "react";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
+import { useEffect } from "react";
 
 import { AuthProvider } from "~/lib/auth-context";
 import { FriendProvider } from "~/lib/friend-context";
+import { initSound, unlockAudio } from "~/lib/sound";
+
+function AudioBootstrap() {
+  useEffect(() => {
+    initSound();
+    const onInteract = () => unlockAudio();
+    window.addEventListener("pointerdown", onInteract, { once: true });
+    window.addEventListener("keydown", onInteract, { once: true });
+    window.addEventListener("touchstart", onInteract, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("keydown", onInteract);
+      window.removeEventListener("touchstart", onInteract);
+    };
+  }, []);
+  return null;
+}
 
 export function Providers({
   children,
@@ -17,7 +35,10 @@ export function Providers({
   return (
     <SessionProvider session={session}>
       <AuthProvider>
-        <FriendProvider>{children}</FriendProvider>
+        <FriendProvider>
+          <AudioBootstrap />
+          {children}
+        </FriendProvider>
       </AuthProvider>
     </SessionProvider>
   );

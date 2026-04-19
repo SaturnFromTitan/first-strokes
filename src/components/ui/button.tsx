@@ -1,11 +1,15 @@
+"use client";
+
 import { forwardRef } from "react";
 
+import { playPrimaryPress, playSecondaryPress } from "~/lib/sound";
 import { cn } from "~/lib/utils";
 
 type Variant = "primary" | "secondary";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
+  silent?: boolean;
 };
 
 const base = [
@@ -31,12 +35,22 @@ const variants: Record<Variant, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button({ className, variant = "primary", type, ...rest }, ref) {
+  function Button(
+    { className, variant = "primary", type, silent, onPointerDown, ...rest },
+    ref,
+  ) {
     return (
       <button
         ref={ref}
         type={type ?? "button"}
         className={cn(base, variants[variant], className)}
+        onPointerDown={(event) => {
+          if (!silent) {
+            if (variant === "primary") playPrimaryPress();
+            else playSecondaryPress();
+          }
+          onPointerDown?.(event);
+        }}
         {...rest}
       />
     );

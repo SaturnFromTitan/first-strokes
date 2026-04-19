@@ -2,7 +2,7 @@
 
 import { Play, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Mascot } from "~/components/mascot";
 import { SettingsModal } from "~/components/settings-modal";
@@ -10,49 +10,55 @@ import { Button } from "~/components/ui/button";
 
 const WAVE_DURATION = 900;
 const IDLE_WAVE_DELAY = 10_000;
-const INITIAL_WAVE_DEALY = 2_000;
+const INITIAL_WAVE_DELAY = 2_000;
 
 export function HomeScreen() {
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [waving, setWaving] = useState(false);
-  const wavingRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settingsOpenRef = useRef(false);
 
-  const triggerWave = useCallback(() => {
-    if (wavingRef.current) return;
-    wavingRef.current = true;
-    setWaving(true);
-    setTimeout(() => {
-      wavingRef.current = false;
-      setWaving(false);
-    }, WAVE_DURATION);
-  }, []);
-
-  const resetIdleTimer = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      triggerWave();
-      // After auto-wave finishes, start next idle timer
-      setTimeout(() => resetIdleTimer(), WAVE_DURATION);
-    }, IDLE_WAVE_DELAY);
-  }, [triggerWave]);
+  useEffect(() => {
+    settingsOpenRef.current = settingsOpen;
+  }, [settingsOpen]);
 
   useEffect(() => {
     if (document.fullscreenElement) void document.exitFullscreen?.();
   }, []);
 
-  // First wave after 1s, then start idle timer
   useEffect(() => {
-    const initial = setTimeout(() => {
-      triggerWave();
-      setTimeout(() => resetIdleTimer(), WAVE_DURATION);
-    }, INITIAL_WAVE_DEALY);
-    return () => {
-      clearTimeout(initial);
-      if (timerRef.current) clearTimeout(timerRef.current);
+    const timeouts = new Set<ReturnType<typeof setTimeout>>();
+    let cancelled = false;
+
+    const schedule = (fn: () => void, ms: number) => {
+      const id = setTimeout(() => {
+        timeouts.delete(id);
+        if (!cancelled) fn();
+      }, ms);
+      timeouts.add(id);
     };
-  }, [triggerWave, resetIdleTimer]);
+
+    const wave = () => {
+      // Skip while Momo hidden — tab backgrounded or settings modal covering stage.
+      if (document.hidden || settingsOpenRef.current) {
+        scheduleNext();
+        return;
+      }
+      setWaving(true);
+      schedule(() => setWaving(false), WAVE_DURATION);
+      schedule(scheduleNext, WAVE_DURATION);
+    };
+
+    const scheduleNext = () => schedule(wave, IDLE_WAVE_DELAY);
+
+    schedule(wave, INITIAL_WAVE_DELAY);
+
+    return () => {
+      cancelled = true;
+      for (const id of timeouts) clearTimeout(id);
+      timeouts.clear();
+    };
+  }, []);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">

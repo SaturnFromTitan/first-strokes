@@ -1,12 +1,14 @@
 "use client";
 
-import { LogOut, Trash2, Users, X } from "lucide-react";
+import { LogOut, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LegalLinks } from "~/components/legal-links";
 import { Button } from "~/components/ui/button";
 import { useAuth } from "~/lib/auth-context";
+import { playModalClose, playModalOpen } from "~/lib/sound";
+import { useSound } from "~/lib/use-sound";
 import { deleteAccountAction } from "~/server/actions/account";
 
 interface SettingsModalProps {
@@ -26,6 +28,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const { signOut } = useAuth();
   const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const { enabled: soundEnabled, toggle: toggleSound } = useSound();
 
   const [deleteStage, setDeleteStage] = useState<DeleteStage>("idle");
   const [gate, setGate] = useState(() => makeGateQuestion());
@@ -33,14 +36,23 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [gateError, setGateError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const requestClose = useCallback(() => {
+    playModalClose();
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (open) playModalOpen();
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, requestClose]);
 
   useEffect(() => {
     if (!open) {
@@ -89,7 +101,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
       <button
         type="button"
         aria-label="Close settings"
-        onClick={onClose}
+        onClick={requestClose}
         className="bg-ink/30 absolute inset-0 backdrop-blur-sm"
       />
       <div
@@ -106,7 +118,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           <button
             type="button"
             aria-label="Close"
-            onClick={onClose}
+            onClick={requestClose}
             className="text-ink hover:bg-primary-soft focus-visible:ring-primary-soft flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:ring-4 focus-visible:outline-none"
           >
             <X className="h-5 w-5" />
@@ -116,8 +128,22 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
         <div className="flex flex-col gap-3">
           <Button
             variant="secondary"
+            onClick={toggleSound}
+            aria-pressed={soundEnabled}
+            className="min-h-14 justify-start px-5 text-base md:min-h-14"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-5 w-5" />
+            ) : (
+              <VolumeX className="h-5 w-5" />
+            )}
+            {soundEnabled ? "Sound On" : "Sound Off"}
+          </Button>
+
+          <Button
+            variant="secondary"
             onClick={() => {
-              onClose();
+              requestClose();
               router.push("/configure");
             }}
             className="min-h-14 justify-start px-5 text-base md:min-h-14"
@@ -129,7 +155,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           <Button
             variant="secondary"
             onClick={() => {
-              onClose();
+              requestClose();
               signOut();
             }}
             className="min-h-14 justify-start px-5 text-base md:min-h-14"
