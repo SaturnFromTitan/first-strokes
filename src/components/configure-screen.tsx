@@ -17,17 +17,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  GripVertical,
-  Loader2,
-  Plus,
-  Trash2,
-  Undo2,
-  Upload,
-  X,
-} from "lucide-react";
+import { GripVertical, Plus, Trash2, Undo2, Upload, X } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LoadingPage } from "~/components/loading-page";
@@ -37,6 +28,7 @@ import { NavIconButton } from "~/components/ui/nav-icon-button";
 import { useFriends, type Friend } from "~/lib/friend-context";
 import { sanitizeFriendName } from "~/lib/friend-name";
 import { useFocusTrap } from "~/lib/use-focus-trap";
+import { usePending } from "~/lib/pending-context";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -274,7 +266,7 @@ function SortableRow({
 
 export function ConfigureScreen() {
   const { friends, isLoading, refreshFriends } = useFriends();
-  const router = useRouter();
+  const { navigate } = usePending();
 
   const [rows, setRows] = useState<FriendRow[]>([]);
   const [savedSnapshot, setSavedSnapshot] = useState<FriendRow[]>([]);
@@ -518,7 +510,7 @@ export function ConfigureScreen() {
 
       // Refresh context with server state, then go home.
       await refreshFriends();
-      router.push("/home");
+      navigate("/home");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to save";
       setValidationErrors([message]);
@@ -535,7 +527,7 @@ export function ConfigureScreen() {
       setShowLeaveDialog(true);
       return;
     }
-    router.push("/home");
+    navigate("/home");
   };
 
   // -----------------------------------------------------------------------
@@ -626,17 +618,12 @@ export function ConfigureScreen() {
 
         <Button
           onClick={() => void handleSave()}
-          disabled={!isDirty || isSaving}
+          disabled={!isDirty}
+          loading={isSaving}
+          loadingLabel="Saving…"
           className="min-h-12 gap-2 px-8 text-base md:min-h-14"
         >
-          {isSaving ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" />
-              Saving…
-            </>
-          ) : (
-            "Save Changes"
-          )}
+          Save Changes
         </Button>
       </div>
 
@@ -670,7 +657,7 @@ export function ConfigureScreen() {
               <Button
                 onClick={() => {
                   setShowLeaveDialog(false);
-                  router.push("/home");
+                  navigate("/home");
                 }}
                 className="min-h-12 flex-1 text-base md:min-h-12"
               >

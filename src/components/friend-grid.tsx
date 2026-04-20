@@ -1,17 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
 import { NavIconButton } from "~/components/ui/nav-icon-button";
 import { useFriends } from "~/lib/friend-context";
+import { usePending } from "~/lib/pending-context";
 
 export function FriendGrid() {
   const { friends, isLoading } = useFriends();
-  const router = useRouter();
+  const { navigate } = usePending();
 
   if (isLoading) {
     return <LoadingPage />;
@@ -32,7 +32,7 @@ export function FriendGrid() {
           <h2 className="text-ink mb-5 text-center text-2xl font-bold">
             Set up your friends first!
           </h2>
-          <Button onClick={() => router.push("/configure")} className="text-lg">
+          <Button onClick={() => navigate("/configure")} className="text-lg">
             Configure
           </Button>
         </div>
@@ -44,7 +44,7 @@ export function FriendGrid() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">
       <NavIconButton
         aria-label="Home"
-        onClick={() => router.push("/home")}
+        onClick={() => navigate("/home")}
         className="absolute top-5 left-5"
       />
 
@@ -52,7 +52,7 @@ export function FriendGrid() {
         {activeFriends.map((friend) => (
           <button
             key={friend.id}
-            onClick={() => router.push(`/play/${friend.id}`)}
+            onClick={() => navigate(`/play/${friend.id}`)}
             className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
             <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">

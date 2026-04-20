@@ -9,6 +9,7 @@ import {
 
 import { DEV_USER_ID } from "~/lib/constants";
 import { isAuthDisabled } from "~/lib/dev-mode";
+import { usePending } from "~/lib/pending-context";
 
 interface User {
   id: string;
@@ -52,6 +53,7 @@ function sessionToUser(session: {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
+  const { runRedirect } = usePending();
   const isDevMode = isAuthDisabled();
 
   const user: User | null = isDevMode
@@ -63,20 +65,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isLoading = isDevMode ? false : status === "loading";
 
   const signInWithGoogle = useCallback(() => {
-    if (isDevMode) {
-      window.location.href = "/home";
-      return;
-    }
-    void nextAuthSignIn("google", { callbackUrl: "/home" });
-  }, [isDevMode]);
+    runRedirect(() => {
+      if (isDevMode) {
+        window.location.href = "/home";
+        return;
+      }
+      void nextAuthSignIn("google", { callbackUrl: "/home" });
+    });
+  }, [isDevMode, runRedirect]);
 
   const signOut = useCallback(() => {
-    if (isDevMode) {
-      window.location.href = "/";
-      return;
-    }
-    void nextAuthSignOut({ callbackUrl: "/" });
-  }, [isDevMode]);
+    runRedirect(() => {
+      if (isDevMode) {
+        window.location.href = "/";
+        return;
+      }
+      void nextAuthSignOut({ callbackUrl: "/" });
+    });
+  }, [isDevMode, runRedirect]);
 
   return (
     <AuthContext.Provider
