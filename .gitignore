@@ -45,5 +45,5 @@ yarn-error.log*
 # idea files
 .idea
 
-# generated optimized images (built from assets/images/)
-/public/assets/images/
+# fully generated from assets/ by scripts/build-assets.ts
+/public/

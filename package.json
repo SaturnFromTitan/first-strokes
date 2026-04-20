@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "_comment": "These scripts exist for Vercel CI — use the justfile for local development.",
-    "optimize-images": "tsx scripts/optimize-images.ts",
-    "build": "pnpm run optimize-images && next build && drizzle-kit migrate"
+    "build-assets": "tsx scripts/build-assets.ts",
+    "build": "pnpm run build-assets && next build && drizzle-kit migrate"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.1",
