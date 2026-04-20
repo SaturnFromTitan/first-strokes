@@ -17,16 +17,6 @@ interface ImageTask {
 function collectTasks(): ImageTask[] {
   const tasks: ImageTask[] = [];
 
-  // Logo — 512px wide
-  const logoFile = fs.readdirSync(SOURCE_DIR).find((f) => f.startsWith('logo'));
-  if (logoFile) {
-    tasks.push({
-      src: path.join(SOURCE_DIR, logoFile),
-      dest: path.join(OUTPUT_DIR, 'logo.webp'),
-      width: 512,
-    });
-  }
-
   // Mascot variants — 512px wide
   const mascotDir = path.join(SOURCE_DIR, 'mascot');
   if (fs.existsSync(mascotDir)) {
