@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LegalLinks } from "~/components/legal-links";
@@ -28,6 +29,7 @@ function makeGateQuestion() {
 export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const { signOut } = useAuth();
   const { navigate } = usePending();
+  const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, open);
   const { enabled: soundEnabled, toggle: toggleSound } = useSound();
@@ -44,8 +46,11 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   }, [onClose]);
 
   useEffect(() => {
-    if (open) playModalOpen();
-  }, [open]);
+    if (open) {
+      playModalOpen();
+      router.prefetch("/configure");
+    }
+  }, [open, router]);
 
   useEffect(() => {
     if (!open) return;

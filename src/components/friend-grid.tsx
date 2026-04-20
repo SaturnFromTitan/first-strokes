@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
@@ -12,12 +14,21 @@ import { usePending } from "~/lib/pending-context";
 export function FriendGrid() {
   const { friends, isLoading } = useFriends();
   const { navigate } = usePending();
+  const router = useRouter();
+
+  const activeFriends = friends.filter((f) => f.isActive);
+
+  useEffect(() => {
+    router.prefetch("/home");
+    router.prefetch("/configure");
+    for (const friend of friends) {
+      if (friend.isActive) router.prefetch(`/play/${friend.id}`);
+    }
+  }, [friends, router]);
 
   if (isLoading) {
     return <LoadingPage />;
   }
-
-  const activeFriends = friends.filter((f) => f.isActive);
 
   if (activeFriends.length === 0) {
     return (
