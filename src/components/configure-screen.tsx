@@ -37,6 +37,7 @@ import { Button } from "~/components/ui/button";
 import { useFriends, type Friend } from "~/lib/friend-context";
 import { sanitizeFriendName } from "~/lib/friend-name";
 import { playSecondaryPress } from "~/lib/sound";
+import { useFocusTrap } from "~/lib/use-focus-trap";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -155,7 +156,7 @@ function SortableRow({
       {/* Drag handle */}
       <button
         type="button"
-        className="text-muted-foreground hover:text-foreground shrink-0 cursor-grab touch-none active:cursor-grabbing"
+        className="text-muted-foreground hover:text-foreground focus-ring shrink-0 cursor-grab touch-none rounded active:cursor-grabbing"
         aria-label="Reorder"
         {...attributes}
         {...listeners}
@@ -179,11 +180,11 @@ function SortableRow({
 
         {/* Hover overlay */}
         {!row.markedForDeletion && (
-          <div className="absolute inset-0 flex items-center justify-center gap-1 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+          <div className="absolute inset-0 flex items-center justify-center gap-1 bg-black/40 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-full bg-white/90 p-1.5 shadow"
+              className="focus-ring rounded-full bg-white/90 p-1.5 shadow"
               aria-label="Upload image"
             >
               <Upload className="h-4 w-4 text-gray-700" />
@@ -193,7 +194,7 @@ function SortableRow({
                 <button
                   type="button"
                   onClick={() => onImageDelete(row.clientKey)}
-                  className="rounded-full bg-white/90 p-1.5 shadow"
+                  className="focus-ring rounded-full bg-white/90 p-1.5 shadow"
                   aria-label="Remove image"
                 >
                   <X className="h-4 w-4 text-gray-700" />
@@ -225,7 +226,7 @@ function SortableRow({
         }
         disabled={row.markedForDeletion}
         placeholder="Name..."
-        className={`border-border bg-background text-foreground focus:border-primary min-w-0 flex-1 rounded-xl border-2 px-3 py-2 text-base font-semibold transition-colors outline-none ${
+        className={`border-border bg-background text-foreground focus:border-primary focus-ring min-w-0 flex-1 rounded-xl border-2 px-3 py-2 text-base font-semibold transition-colors ${
           nameError ? "border-coral animate-wiggle" : ""
         }`}
       />
@@ -249,7 +250,7 @@ function SortableRow({
         <button
           type="button"
           onClick={() => onUndoDelete(row.clientKey)}
-          className="text-primary hover:text-primary/80 shrink-0 p-2 transition-colors"
+          className="text-primary hover:text-primary/80 focus-ring shrink-0 rounded-full p-2 transition-colors"
           aria-label="Undo delete"
         >
           <Undo2 className="h-5 w-5" />
@@ -258,7 +259,7 @@ function SortableRow({
         <button
           type="button"
           onClick={() => onDelete(row.clientKey)}
-          className="text-muted-foreground hover:text-coral shrink-0 p-2 transition-colors"
+          className="text-muted-foreground hover:text-coral focus-ring shrink-0 rounded-full p-2 transition-colors"
           aria-label="Delete friend"
         >
           <Trash2 className="h-5 w-5" />
@@ -282,6 +283,17 @@ export function ConfigureScreen() {
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [nameErrorKeys, setNameErrorKeys] = useState<Set<string>>(new Set());
   const [showLeaveDialog, setShowLeaveDialog] = useState(false);
+  const leaveDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(leaveDialogRef, showLeaveDialog);
+
+  useEffect(() => {
+    if (!showLeaveDialog) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowLeaveDialog(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showLeaveDialog]);
 
   // Object URL cleanup tracking.
   const objectUrlsRef = useRef<Set<string>>(new Set());
@@ -542,7 +554,7 @@ export function ConfigureScreen() {
         onPointerDown={playSecondaryPress}
         onClick={handleBack}
         aria-label="Home"
-        className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
+        className="border-border bg-card text-card-foreground focus-ring absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
       >
         <ArrowLeft className="h-5 w-5" />
       </button>
@@ -636,12 +648,14 @@ export function ConfigureScreen() {
       {/* Unsaved changes dialog */}
       {showLeaveDialog && (
         <div
+          ref={leaveDialogRef}
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <button
             type="button"
+            tabIndex={-1}
             aria-label="Close"
             onClick={() => setShowLeaveDialog(false)}
             className="bg-ink/30 absolute inset-0 backdrop-blur-sm"

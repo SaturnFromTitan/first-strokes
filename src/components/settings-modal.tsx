@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LegalLinks } from "~/components/legal-links";
 import { Button } from "~/components/ui/button";
 import { useAuth } from "~/lib/auth-context";
+import { useFocusTrap } from "~/lib/use-focus-trap";
 import { playModalClose, playModalOpen } from "~/lib/sound";
 import { useSound } from "~/lib/use-sound";
 import { deleteAccountAction } from "~/server/actions/account";
@@ -28,6 +29,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const { signOut } = useAuth();
   const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, open);
   const { enabled: soundEnabled, toggle: toggleSound } = useSound();
 
   const [deleteStage, setDeleteStage] = useState<DeleteStage>("idle");
@@ -93,6 +95,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-title"
@@ -100,14 +103,12 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
     >
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Close settings"
         onClick={requestClose}
         className="bg-ink/30 absolute inset-0 backdrop-blur-sm"
       />
-      <div
-        ref={dialogRef}
-        className="bg-cloud shadow-lift relative z-10 flex w-full max-w-md flex-col gap-5 rounded-3xl p-6 sm:p-8"
-      >
+      <div className="bg-cloud shadow-lift relative z-10 flex w-full max-w-md flex-col gap-5 rounded-3xl p-6 sm:p-8">
         <div className="flex items-center justify-between">
           <h2
             id="settings-title"
@@ -119,7 +120,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
             type="button"
             aria-label="Close"
             onClick={requestClose}
-            className="text-ink hover:bg-primary-soft focus-visible:ring-primary-soft flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:ring-4 focus-visible:outline-none"
+            className="text-ink hover:bg-primary-soft focus-ring flex h-11 w-11 items-center justify-center rounded-full transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -194,7 +195,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
                     setGateInput(event.target.value);
                     setGateError(false);
                   }}
-                  className={`border-fog bg-cloud focus-visible:border-primary focus-visible:ring-primary-soft rounded-xl border-2 px-4 py-3 text-xl font-semibold transition-colors focus-visible:ring-4 focus-visible:outline-none ${
+                  className={`border-fog bg-cloud focus-visible:border-primary focus-ring rounded-xl border-2 px-4 py-3 text-xl font-semibold transition-colors ${
                     gateError ? "border-coral animate-wiggle" : ""
                   }`}
                 />

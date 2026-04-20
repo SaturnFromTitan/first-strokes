@@ -42,5 +42,11 @@ export default function PlayFriendRoute() {
     );
   }
 
-  return <LetterGame friend={friend} onComplete={() => setCompleted(true)} />;
+  return (
+    <LetterGame
+      friend={friend}
+      onComplete={() => setCompleted(true)}
+      onExit={() => router.push("/play")}
+    />
+  );
 }

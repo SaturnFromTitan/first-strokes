@@ -459,22 +459,6 @@ Visual weight ratio: **~70% Momo, ~20% button row, ~10% everything else.**
 
 ---
 
-## 13. Implementation progress
-
-Rough order, smallest blast radius first:
-
-1. ~~Collapse color tokens, introduce new palette variables.~~ ✅
-2. ~~Update primary/secondary button styles + add `breathe` animation.~~ ✅
-3. ~~Home screen: hoist Play, move destructive actions behind a gear-icon settings modal with parent gate.~~ ✅
-4. ~~Letter game: remove instruction text, add pulse-ring on active letter, soften wrong-key feedback.~~ _(instruction text removed; pulse-ring and wrong-key softening reverted per user preference — screen shake kept)_ ✅
-5. ~~Add background blob layer.~~ ✅
-6. ~~Mascot presence on home, game, and success (requires mascot variants — idle, wave, cheer, peek, dance, sign).~~ ✅
-7. ~~Sound toggle + sound pack.~~
-8. ~~Reduced-motion pass.~~ ✅
-9. Contrast + keyboard audit.
-
----
-
 ## 14. Definition of done (for any new screen)
 
 Before a screen ships, it must answer **yes** to all of these:

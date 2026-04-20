@@ -16,7 +16,7 @@ const base = [
   "inline-flex items-center justify-center gap-3 rounded-2xl font-bold",
   "transition-all duration-200 ease-out",
   "min-h-16 md:min-h-[88px] px-8 py-4",
-  "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-soft focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
+  "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
   "hover:scale-[1.04] active:scale-[0.96]",
   "disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100",
 ].join(" ");

@@ -7,12 +7,12 @@
     --cream: 44 100% 97%;
     --ink: 248 35% 22%;
     --cloud: 0 0% 100%;
-    --fog: 240 15% 90%;
+    --fog: 240 15% 82%;
     --primary: 262 60% 55%;
     --primary-soft: 262 70% 92%;
     --sunshine: 42 100% 62%;
     --mint: 158 55% 55%;
-    --coral: 6 85% 68%;
+    --coral: 6 70% 52%;
 
     /* Semantic tokens map onto the palette above */
     --background: var(--cream);
@@ -25,7 +25,7 @@
     --secondary: var(--sunshine);
     --secondary-foreground: var(--ink);
     --muted: var(--primary-soft);
-    --muted-foreground: 248 20% 45%;
+    --muted-foreground: 248 25% 35%;
     --accent: var(--mint);
     --accent-foreground: 0 0% 100%;
     --destructive: var(--coral);
@@ -80,6 +80,9 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .focus-ring {
+    @apply focus-visible:ring-primary focus-visible:ring-offset-cream focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:outline-none;
   }
 }
 

@@ -15,9 +15,10 @@ import {
 interface LetterGameProps {
   friend: Friend;
   onComplete: () => void;
+  onExit: () => void;
 }
 
-export function LetterGame({ friend, onComplete }: LetterGameProps) {
+export function LetterGame({ friend, onComplete, onExit }: LetterGameProps) {
   const letters = friend.name.toUpperCase().split("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [completedLetters, setCompletedLetters] = useState<boolean[]>(
@@ -29,6 +30,10 @@ export function LetterGame({ friend, onComplete }: LetterGameProps) {
 
   const handleKeyPress = useCallback(
     (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onExit();
+        return;
+      }
       if (activeIndex >= letters.length) {
         return;
       }
@@ -58,7 +63,7 @@ export function LetterGame({ friend, onComplete }: LetterGameProps) {
         setMascotVariant("peek");
       }
     },
-    [activeIndex, letters, completedLetters, onComplete],
+    [activeIndex, letters, completedLetters, onComplete, onExit],
   );
 
   useEffect(() => {

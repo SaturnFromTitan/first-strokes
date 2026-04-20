@@ -47,7 +47,7 @@ export function FriendGrid() {
         onPointerDown={playSecondaryPress}
         onClick={() => router.push("/home")}
         aria-label="Home"
-        className="border-border bg-card text-card-foreground absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
+        className="border-border bg-card text-card-foreground focus-ring absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
       >
         <ArrowLeft className="h-5 w-5" />
       </button>
@@ -57,7 +57,7 @@ export function FriendGrid() {
           <button
             key={friend.id}
             onClick={() => router.push(`/play/${friend.id}`)}
-            className="flex flex-col items-center gap-3 transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-105 active:scale-95"
+            className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
             <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">
               {friend.image ? (
