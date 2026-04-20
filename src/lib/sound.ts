@@ -246,6 +246,26 @@ export function playModalClose() {
   playSweep('down');
 }
 
+export function playGameStart() {
+  const ready = canPlay();
+  if (!ready) return;
+  // Warm "curtain up" cue: G3 → C4 ascending marimba, rooted below the
+  // correct-letter staircase (C4) so it never collides with the first ding.
+  const motif: Array<{ midi: number; delay: number }> = [
+    { midi: 55, delay: 0.0 }, // G3
+    { midi: 60, delay: 0.14 }, // C4
+  ];
+  for (const note of motif) {
+    playMarimba(ready.c, ready.m, {
+      midi: note.midi,
+      duration: 0.38,
+      gain: 0.5,
+      delay: note.delay,
+      bright: 0.15,
+    });
+  }
+}
+
 export function playSuccessJingle() {
   const ready = canPlay();
   if (!ready) return;

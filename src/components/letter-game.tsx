@@ -8,6 +8,7 @@ import type { MascotVariant } from "~/components/mascot";
 import type { Friend } from "~/lib/friend-context";
 import {
   playCorrectLetter,
+  playGameStart,
   playWordComplete,
   playWrongLetter,
 } from "~/lib/sound";
@@ -70,6 +71,10 @@ export function LetterGame({ friend, onComplete, onExit }: LetterGameProps) {
     window.addEventListener("keydown", handleKeyPress);
     return () => window.removeEventListener("keydown", handleKeyPress);
   }, [handleKeyPress]);
+
+  useEffect(() => {
+    playGameStart();
+  }, []);
 
   useEffect(() => {
     if (wiggleIndex !== null) {
