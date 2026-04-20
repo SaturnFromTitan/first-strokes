@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { forwardRef } from "react";
 
 import { playPrimaryPress, playSecondaryPress } from "~/lib/sound";
@@ -10,6 +11,8 @@ type Variant = "primary" | "secondary";
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
   silent?: boolean;
+  loading?: boolean;
+  loadingLabel?: string;
 };
 
 const base = [
@@ -36,15 +39,29 @@ const variants: Record<Variant, string> = {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
-    { className, variant = "primary", type, silent, onPointerDown, ...rest },
+    {
+      className,
+      variant = "primary",
+      type,
+      silent,
+      loading,
+      loadingLabel,
+      disabled,
+      onPointerDown,
+      children,
+      ...rest
+    },
     ref,
   ) {
     return (
       <button
         ref={ref}
         type={type ?? "button"}
+        disabled={disabled ?? loading}
+        aria-busy={loading ? true : undefined}
         className={cn(base, variants[variant], className)}
         onPointerDown={(event) => {
+          if (loading) return;
           if (!silent) {
             if (variant === "primary") playPrimaryPress();
             else playSecondaryPress();
@@ -52,7 +69,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           onPointerDown?.(event);
         }}
         {...rest}
-      />
+      >
+        {loading ? (
+          <>
+            <Loader2 className="h-5 w-5 animate-spin" />
+            {loadingLabel ?? children}
+          </>
+        ) : (
+          children
+        )}
+      </button>
     );
   },
 );

@@ -5,8 +5,10 @@ import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { useEffect } from "react";
 
+import { GlobalLoadingOverlay } from "~/components/global-loading-overlay";
 import { AuthProvider } from "~/lib/auth-context";
 import { FriendProvider } from "~/lib/friend-context";
+import { PendingProvider } from "~/lib/pending-context";
 import { initSound, unlockAudio } from "~/lib/sound";
 
 function AudioBootstrap() {
@@ -34,12 +36,15 @@ export function Providers({
 }) {
   return (
     <SessionProvider session={session}>
-      <AuthProvider>
-        <FriendProvider>
-          <AudioBootstrap />
-          {children}
-        </FriendProvider>
-      </AuthProvider>
+      <PendingProvider>
+        <AuthProvider>
+          <FriendProvider>
+            <AudioBootstrap />
+            {children}
+            <GlobalLoadingOverlay />
+          </FriendProvider>
+        </AuthProvider>
+      </PendingProvider>
     </SessionProvider>
   );
 }
