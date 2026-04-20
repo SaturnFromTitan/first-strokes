@@ -34,6 +34,15 @@ export function FriendGrid() {
     return () => window.removeEventListener("keydown", onKey);
   }, [navigate]);
 
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) navigate("/home");
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [navigate]);
+
   if (isLoading) {
     return <LoadingPage />;
   }
