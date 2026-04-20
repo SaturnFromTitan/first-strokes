@@ -18,7 +18,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  ArrowLeft,
   GripVertical,
   Loader2,
   Plus,
@@ -34,9 +33,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoadingPage } from "~/components/loading-page";
 import { Mascot } from "~/components/mascot";
 import { Button } from "~/components/ui/button";
+import { NavIconButton } from "~/components/ui/nav-icon-button";
 import { useFriends, type Friend } from "~/lib/friend-context";
 import { sanitizeFriendName } from "~/lib/friend-name";
-import { playSecondaryPress } from "~/lib/sound";
 import { useFocusTrap } from "~/lib/use-focus-trap";
 
 // ---------------------------------------------------------------------------
@@ -549,15 +548,11 @@ export function ConfigureScreen() {
 
   return (
     <main className="relative flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
-      <button
-        type="button"
-        onPointerDown={playSecondaryPress}
-        onClick={handleBack}
+      <NavIconButton
         aria-label="Home"
-        className="border-border bg-card text-card-foreground focus-ring absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 shadow transition-all hover:scale-105 active:scale-95"
-      >
-        <ArrowLeft className="h-5 w-5" />
-      </button>
+        onClick={handleBack}
+        className="absolute top-5 left-5"
+      />
 
       <h1 className="text-primary text-3xl font-bold md:text-4xl">
         Configuration

@@ -1,5 +1,8 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+
+import { NavIconButton } from "~/components/ui/nav-icon-button";
 
 export function LegalPageShell({
   title,
@@ -10,17 +13,16 @@ export function LegalPageShell({
   lastUpdated: string;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+
   return (
     <main className="min-h-screen px-6 py-12">
+      <NavIconButton
+        aria-label="Back"
+        onClick={() => router.push("/")}
+        className="absolute top-5 left-5"
+      />
       <div className="mx-auto max-w-2xl">
-        <Link
-          href="/"
-          className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm font-medium transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </Link>
-
         <h1 className="text-primary mb-2 text-4xl font-bold tracking-tight">
           {title}
         </h1>
