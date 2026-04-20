@@ -313,6 +313,7 @@ Sound is the second voice of the game — visuals say *what*, sound says *how it
 
 | Event | Sound | Duration | Notes |
 |---|---|---|---|
+| Game start | Two-note ascending marimba (G3 → C4), warm "curtain up" cue | ~520 ms | Fires once on game-screen mount. Rooted a fourth below the staircase base (C4) so it never collides with the first correct-letter ding. |
 | Correct letter | Marimba note, **pitch rising with each correct letter in the current word** (C4 → rises a whole step per letter, caps at C6 then wraps) | ~220 ms | The rise is the reward — kid hears progress climbing toward the word's end. |
 | Word complete | Ascending major arpeggio (root → third → fifth → octave crown), rooted at the next staircase step | ~840 ms | Plays instead of the final letter ding — signals "done!" The octave crown is the climax. |
 | Wrong letter | Soft triangle "boop", low pitch (A3 with a ~3-semitone downward inflection) | ~180 ms | Inflection reads as a gentle "oh-well", not a buzzer. Never a dramatic descending sweep. |
