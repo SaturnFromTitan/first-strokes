@@ -142,87 +142,96 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // Process updates and creates.
-  for (const friend of payloads) {
-    let friendId: number;
+  try {
+    for (const friend of payloads) {
+      let friendId: number;
 
-    if (friend.id) {
-      // Update existing friend.
-      const [existing] = await db
-        .select({ id: friends.id })
-        .from(friends)
-        .where(and(eq(friends.id, friend.id), eq(friends.userId, userId)))
-        .limit(1);
-      if (!existing) continue;
-      friendId = friend.id;
+      if (friend.id) {
+        // Update existing friend.
+        const [existing] = await db
+          .select({ id: friends.id })
+          .from(friends)
+          .where(and(eq(friends.id, friend.id), eq(friends.userId, userId)))
+          .limit(1);
+        if (!existing) continue;
+        friendId = friend.id;
 
-      await db
-        .update(friends)
-        .set({
-          name: friend.name,
-          isActive: friend.isActive,
-          order: friend.order,
-        })
-        .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
-    } else {
-      // Create new friend.
-      const [inserted] = await db
-        .insert(friends)
-        .values({
-          userId,
-          name: friend.name,
-          order: friend.order,
-          isActive: friend.isActive,
-        })
-        .returning({ id: friends.id });
-      if (!inserted) continue;
-      friendId = inserted.id;
-    }
-
-    // Handle image actions.
-    if (friend.imageAction === 'upload') {
-      const key = friend.id ? `image_${friend.id}` : `image_${friend.tempId}`;
-      const file = formData.get(key) as File;
-      const inputBuffer = Buffer.from(await file.arrayBuffer());
-      const processed = await processFriendImage(inputBuffer);
-
-      let imageUrl: string;
-      if (isAuthDisabled()) {
-        const base64 = processed.toString('base64');
-        imageUrl = `data:${PROCESSED_FRIEND_IMAGE_CONTENT_TYPE};base64,${base64}`;
+        await db
+          .update(friends)
+          .set({
+            name: friend.name,
+            isActive: friend.isActive,
+            order: friend.order,
+          })
+          .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
       } else {
-        const pathname = `${userId}/${friendId}.webp`;
-        const blob = await put(pathname, processed, {
-          access: 'private',
-          contentType: PROCESSED_FRIEND_IMAGE_CONTENT_TYPE,
-          addRandomSuffix: false,
-          allowOverwrite: true,
-        });
-        imageUrl = blob.url;
+        // Create new friend.
+        const [inserted] = await db
+          .insert(friends)
+          .values({
+            userId,
+            name: friend.name,
+            order: friend.order,
+            isActive: friend.isActive,
+          })
+          .returning({ id: friends.id });
+        if (!inserted) continue;
+        friendId = inserted.id;
       }
 
-      await db
-        .update(friends)
-        .set({ imageUrl })
-        .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
-    } else if (friend.imageAction === 'delete') {
-      // Delete image but keep the friend.
-      const existing = existingFriends.find((f) => f.id === friend.id);
-      if (
-        existing?.imageUrl &&
-        existing.imageUrl.startsWith('https://') &&
-        !isAuthDisabled()
-      ) {
-        try {
-          await del(existing.imageUrl);
-        } catch (error) {
-          console.error(`Failed to delete blob for friend ${friend.id}`, error);
+      // Handle image actions.
+      if (friend.imageAction === 'upload') {
+        const key = friend.id ? `image_${friend.id}` : `image_${friend.tempId}`;
+        const file = formData.get(key) as File;
+        const inputBuffer = Buffer.from(await file.arrayBuffer());
+        const processed = await processFriendImage(inputBuffer);
+
+        let imageUrl: string;
+        if (isAuthDisabled()) {
+          const base64 = processed.toString('base64');
+          imageUrl = `data:${PROCESSED_FRIEND_IMAGE_CONTENT_TYPE};base64,${base64}`;
+        } else {
+          const pathname = `${userId}/${friendId}.webp`;
+          const blob = await put(pathname, processed, {
+            access: 'private',
+            contentType: PROCESSED_FRIEND_IMAGE_CONTENT_TYPE,
+            addRandomSuffix: false,
+            allowOverwrite: true,
+          });
+          imageUrl = blob.url;
         }
+
+        await db
+          .update(friends)
+          .set({ imageUrl })
+          .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
+      } else if (friend.imageAction === 'delete') {
+        // Delete image but keep the friend.
+        const existing = existingFriends.find((f) => f.id === friend.id);
+        if (
+          existing?.imageUrl &&
+          existing.imageUrl.startsWith('https://') &&
+          !isAuthDisabled()
+        ) {
+          try {
+            await del(existing.imageUrl);
+          } catch (error) {
+            console.error(
+              `Failed to delete blob for friend ${friend.id}`,
+              error,
+            );
+          }
+        }
+        await db
+          .update(friends)
+          .set({ imageUrl: null })
+          .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
       }
-      await db
-        .update(friends)
-        .set({ imageUrl: null })
-        .where(and(eq(friends.id, friendId), eq(friends.userId, userId)));
     }
+  } catch (error) {
+    console.error('Friend save failed', error);
+    const message = error instanceof Error ? error.message : 'Save failed';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   // Return full updated list.

@@ -108,6 +108,7 @@ interface SortableRowProps {
   onDelete: (key: string) => void;
   onUndoDelete: (key: string) => void;
   nameError: boolean;
+  isPageDragActive: boolean;
 }
 
 function SortableRow({
@@ -119,6 +120,7 @@ function SortableRow({
   onDelete,
   onUndoDelete,
   nameError,
+  isPageDragActive,
 }: SortableRowProps) {
   const {
     attributes,
@@ -130,10 +132,36 @@ function SortableRow({
   } = useSortable({ id: row.clientKey });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
+  };
+
+  const hasFiles = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer.types).includes("Files");
+
+  const onThumbDragOver = (e: React.DragEvent) => {
+    if (row.markedForDeletion || !hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    setIsDragOver(true);
+  };
+
+  const onThumbDragLeave = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    setIsDragOver(false);
+  };
+
+  const onThumbDrop = (e: React.DragEvent) => {
+    if (row.markedForDeletion || !hasFiles(e)) return;
+    e.preventDefault();
+    setIsDragOver(false);
+    const file = Array.from(e.dataTransfer.files).find((f) =>
+      f.type.startsWith("image/"),
+    );
+    if (file) onImageSelect(row.clientKey, file);
   };
 
   return (
@@ -156,7 +184,19 @@ function SortableRow({
       </button>
 
       {/* Image thumbnail */}
-      <div className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
+      <div
+        onDragOver={onThumbDragOver}
+        onDragEnter={onThumbDragOver}
+        onDragLeave={onThumbDragLeave}
+        onDrop={onThumbDrop}
+        className={`group relative h-24 w-24 shrink-0 overflow-hidden rounded-xl transition-all ${
+          isDragOver
+            ? "ring-primary scale-105 ring-4 ring-offset-2"
+            : isPageDragActive && !row.markedForDeletion
+              ? "ring-primary/50 animate-breathe ring-2 ring-offset-2"
+              : ""
+        }`}
+      >
         {row.imageSrc ? (
           <Image
             src={row.imageSrc}
@@ -171,7 +211,11 @@ function SortableRow({
 
         {/* Hover overlay */}
         {!row.markedForDeletion && (
-          <div className="absolute inset-0 flex items-center justify-center gap-1 bg-black/40 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+          <div
+            className={`absolute inset-0 flex items-center justify-center gap-1 bg-black/40 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 ${
+              isDragOver ? "opacity-100" : "opacity-0"
+            }`}
+          >
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -408,6 +452,86 @@ export function ConfigureScreen() {
     ]);
   }, [rows]);
 
+  const addFriendsFromFiles = useCallback((files: File[]) => {
+    const images = files.filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) return;
+    setRows((prev) => {
+      const maxOrder = prev.reduce((max, r) => Math.max(max, r.order), -1);
+      const additions: FriendRow[] = images.map((file, i) => {
+        const url = URL.createObjectURL(file);
+        objectUrlsRef.current.add(url);
+        return {
+          clientKey: makeClientKey(),
+          name: "",
+          isActive: true,
+          order: maxOrder + 1 + i,
+          imageSrc: url,
+          pendingFile: file,
+          imageAction: "upload" as const,
+          markedForDeletion: false,
+        };
+      });
+      return [...prev, ...additions];
+    });
+  }, []);
+
+  const [isAddDragOver, setIsAddDragOver] = useState(false);
+  const [isPageDragActive, setIsPageDragActive] = useState(false);
+  const pageDragCounterRef = useRef(0);
+  const hasFiles = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer.types).includes("Files");
+
+  const onAddDragOver = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    setIsAddDragOver(true);
+  };
+
+  const onAddDragLeave = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    setIsAddDragOver(false);
+  };
+
+  const onAddDrop = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setIsAddDragOver(false);
+    setIsPageDragActive(false);
+    pageDragCounterRef.current = 0;
+    addFriendsFromFiles(Array.from(e.dataTransfer.files));
+  };
+
+  const onPageDragEnter = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    pageDragCounterRef.current += 1;
+    setIsPageDragActive(true);
+  };
+
+  const onPageDragOver = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
+
+  const onPageDragLeave = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    pageDragCounterRef.current -= 1;
+    if (pageDragCounterRef.current <= 0) {
+      pageDragCounterRef.current = 0;
+      setIsPageDragActive(false);
+    }
+  };
+
+  const onPageDrop = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    pageDragCounterRef.current = 0;
+    setIsPageDragActive(false);
+  };
+
   const onDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -504,8 +628,15 @@ export function ConfigureScreen() {
       });
 
       if (!res.ok) {
-        const body = (await res.json()) as { error?: string };
-        throw new Error(body.error ?? "Save failed");
+        const text = await res.text();
+        let message = `Save failed (${res.status})`;
+        try {
+          const body = JSON.parse(text) as { error?: string };
+          if (body.error) message = body.error;
+        } catch {
+          if (text) message = `${message}: ${text.slice(0, 200)}`;
+        }
+        throw new Error(message);
       }
 
       // Refresh context with server state, then go home.
@@ -548,7 +679,13 @@ export function ConfigureScreen() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center gap-8 p-6 pb-12">
+    <main
+      onDragEnter={onPageDragEnter}
+      onDragOver={onPageDragOver}
+      onDragLeave={onPageDragLeave}
+      onDrop={onPageDrop}
+      className="relative flex min-h-screen flex-col items-center gap-8 p-6 pb-12"
+    >
       <NavIconButton
         aria-label="Home"
         onClick={handleBack}
@@ -588,6 +725,7 @@ export function ConfigureScreen() {
                 onDelete={onDelete}
                 onUndoDelete={onUndoDelete}
                 nameError={nameErrorKeys.has(row.clientKey)}
+                isPageDragActive={isPageDragActive}
               />
             ))}
           </SortableContext>
@@ -619,7 +757,17 @@ export function ConfigureScreen() {
         <Button
           variant="secondary"
           onClick={onAddFriend}
-          className="min-h-12 gap-2 px-6 text-base md:min-h-14"
+          onDragOver={onAddDragOver}
+          onDragEnter={onAddDragOver}
+          onDragLeave={onAddDragLeave}
+          onDrop={onAddDrop}
+          className={`min-h-12 gap-2 px-6 text-base md:min-h-14 ${
+            isAddDragOver
+              ? "ring-primary scale-105 ring-4 ring-offset-2"
+              : isPageDragActive
+                ? "ring-primary/50 animate-breathe ring-2 ring-offset-2"
+                : ""
+          }`}
         >
           <Plus className="h-5 w-5" />
           Add Friend
