@@ -38,6 +38,7 @@ export function LoginScreen() {
         variant="idle"
         size="h-48 w-48 md:h-64 md:w-64"
         animation="animate-float"
+        className="select-none"
         priority
       />
 

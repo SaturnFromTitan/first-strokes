@@ -64,7 +64,7 @@ export function FriendGrid() {
           <button
             key={friend.id}
             onClick={() => navigate(`/play/${friend.id}`)}
-            className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-105 active:scale-95"
+            className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out select-none hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
             <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">
               {friend.image ? (
@@ -73,6 +73,7 @@ export function FriendGrid() {
                   alt={friend.name}
                   fill
                   className="object-cover"
+                  draggable={false}
                   unoptimized
                 />
               ) : (

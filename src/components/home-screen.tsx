@@ -55,6 +55,7 @@ export function HomeScreen() {
           variant={waving ? "wave" : "idle"}
           size="h-48 w-48 md:h-64 md:w-64"
           animation={waving ? "animate-wiggle-loop" : "animate-float"}
+          className="select-none"
         />
 
         <div className="flex items-center gap-8">
