@@ -77,6 +77,23 @@ export function LetterGame({ friend, onComplete, onExit }: LetterGameProps) {
   }, []);
 
   useEffect(() => {
+    const prev = document.body.style.cursor;
+    document.body.style.cursor = "none";
+    return () => {
+      document.body.style.cursor = prev;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) onExit();
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [onExit]);
+
+  useEffect(() => {
     if (wiggleIndex !== null) {
       const timeout = setTimeout(() => setWiggleIndex(null), 500);
       return () => clearTimeout(timeout);
@@ -97,7 +114,7 @@ export function LetterGame({ friend, onComplete, onExit }: LetterGameProps) {
   }, [mascotVariant]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6 select-none">
+    <main className="pointer-events-none flex min-h-screen cursor-none flex-col items-center justify-center gap-8 p-6 select-none">
       <div
         className={`flex flex-col items-center justify-center gap-8 ${isRumbling ? "animate-rumble" : ""}`}
       >

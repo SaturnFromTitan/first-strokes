@@ -26,6 +26,14 @@ export function FriendGrid() {
     }
   }, [friends, router]);
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") navigate("/home");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
+
   if (isLoading) {
     return <LoadingPage />;
   }
@@ -63,7 +71,12 @@ export function FriendGrid() {
         {activeFriends.map((friend) => (
           <button
             key={friend.id}
-            onClick={() => navigate(`/play/${friend.id}`)}
+            onClick={() => {
+              if (!document.fullscreenElement) {
+                void document.documentElement.requestFullscreen?.();
+              }
+              navigate(`/play/${friend.id}`);
+            }}
             className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out select-none hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
             <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">

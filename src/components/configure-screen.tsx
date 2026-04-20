@@ -522,13 +522,22 @@ export function ConfigureScreen() {
   // Navigation
   // -----------------------------------------------------------------------
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     if (isDirty) {
       setShowLeaveDialog(true);
       return;
     }
     navigate("/home");
-  };
+  }, [isDirty, navigate]);
+
+  useEffect(() => {
+    if (showLeaveDialog) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") handleBack();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showLeaveDialog, handleBack]);
 
   // -----------------------------------------------------------------------
   // Render
