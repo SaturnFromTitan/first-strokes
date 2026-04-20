@@ -19,8 +19,6 @@ const REDIRECT_TIMEOUT_MS = 8_000;
 
 interface PendingContextValue {
   isVisible: boolean;
-  begin: () => () => void;
-  run: <T>(promise: Promise<T>) => Promise<T>;
   navigate: (href: string) => void;
   runRedirect: (fn: () => void) => void;
 }
@@ -92,14 +90,6 @@ export function PendingProvider({ children }: { children: ReactNode }) {
     };
   }, [updateVisibility]);
 
-  const run = useCallback(
-    <T,>(promise: Promise<T>): Promise<T> => {
-      const end = begin();
-      return promise.finally(end);
-    },
-    [begin],
-  );
-
   const navigate = useCallback(
     (href: string) => {
       const end = begin();
@@ -141,8 +131,8 @@ export function PendingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<PendingContextValue>(
-    () => ({ isVisible, begin, run, navigate, runRedirect }),
-    [isVisible, begin, run, navigate, runRedirect],
+    () => ({ isVisible, navigate, runRedirect }),
+    [isVisible, navigate, runRedirect],
   );
 
   return (
