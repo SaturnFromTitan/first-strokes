@@ -50,12 +50,12 @@ export function LetterGame({ friend, onComplete, onExit }: LetterGameProps) {
         setMascotVariant("cheer");
 
         const nextIndex = activeIndex + 1;
+        setActiveIndex(nextIndex);
         if (nextIndex >= letters.length) {
           playWordComplete(activeIndex);
           setTimeout(() => onComplete(), 600);
         } else {
           playCorrectLetter(activeIndex);
-          setActiveIndex(nextIndex);
         }
       } else {
         playWrongLetter();
