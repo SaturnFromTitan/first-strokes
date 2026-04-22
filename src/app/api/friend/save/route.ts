@@ -1,6 +1,7 @@
 import { del, put } from '@vercel/blob';
 import { and, eq, inArray } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
 import { isAuthDisabled } from '~/lib/dev-mode';
 import { sanitizeFriendName } from '~/lib/friend-name';
@@ -18,14 +19,19 @@ import {
 
 export const maxDuration = 30;
 
-interface FriendPayload {
-  id?: number;
-  tempId?: string;
-  name: string;
-  isActive: boolean;
-  order: number;
-  imageAction: 'keep' | 'delete' | 'upload';
-}
+const friendPayloadSchema = z.object({
+  id: z.number().int().positive().optional(),
+  tempId: z.string().optional(),
+  name: z.string(),
+  isActive: z.boolean(),
+  order: z.number().int().nonnegative(),
+  imageAction: z.enum(['keep', 'delete', 'upload']),
+});
+
+const friendPayloadsSchema = z.array(friendPayloadSchema);
+const deletionsSchema = z.array(z.number().int().positive());
+
+type FriendPayload = z.infer<typeof friendPayloadSchema>;
 
 export async function POST(request: Request): Promise<NextResponse> {
   const session = await getAuthSession();
@@ -44,17 +50,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   let payloads: FriendPayload[];
   let deletions: number[];
   try {
-    payloads = JSON.parse(
+    const rawFriends: unknown = JSON.parse(
       (formData.get('friends') as string) || '[]',
-    ) as FriendPayload[];
-    deletions = JSON.parse(
-      (formData.get('deletions') as string) || '[]',
-    ) as number[];
-  } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON in friends or deletions' },
-      { status: 400 },
     );
+    const rawDeletions: unknown = JSON.parse(
+      (formData.get('deletions') as string) || '[]',
+    );
+    payloads = friendPayloadsSchema.parse(rawFriends);
+    deletions = deletionsSchema.parse(rawDeletions);
+  } catch (error) {
+    const message =
+      error instanceof z.ZodError
+        ? 'Invalid friends or deletions payload'
+        : 'Invalid JSON in friends or deletions';
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   // Validate non-empty names.
