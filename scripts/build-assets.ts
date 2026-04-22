@@ -50,6 +50,29 @@ function collectTasks(): Task[] {
     }
   }
 
+  // Landing-page screenshots — 800px wide WebP.
+  const screenshotsDir = path.join(ASSETS_DIR, 'images', 'screenshots');
+  if (fs.existsSync(screenshotsDir)) {
+    const imageExts = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+    for (const file of fs.readdirSync(screenshotsDir)) {
+      const ext = path.extname(file);
+      if (!imageExts.has(ext.toLowerCase())) continue;
+      const name = path.basename(file, ext);
+      tasks.push({
+        kind: 'optimize',
+        src: path.join(screenshotsDir, file),
+        dest: path.join(
+          PUBLIC_DIR,
+          'assets',
+          'images',
+          'screenshots',
+          `${name}.webp`,
+        ),
+        width: 800,
+      });
+    }
+  }
+
   // Favicon — copy as-is.
   const favicon = path.join(ASSETS_DIR, 'favicon.ico');
   if (fs.existsSync(favicon)) {
