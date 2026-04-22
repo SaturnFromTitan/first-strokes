@@ -24,6 +24,7 @@ export const env = createEnv({
    */
   client: {
     NEXT_PUBLIC_DANGEROUSLY_SKIP_AUTH: z.stringbool().default(false),
+    NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
   },
 
   /**
@@ -39,6 +40,7 @@ export const env = createEnv({
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_DANGEROUSLY_SKIP_AUTH:
       process.env.NEXT_PUBLIC_DANGEROUSLY_SKIP_AUTH,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially
