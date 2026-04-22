@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { LoginScreen } from "~/components/login-screen";
+import { LandingPage } from "~/components/landing/landing-page";
 import { isAuthDisabled } from "~/lib/dev-mode";
 import { getAuthSession } from "~/server/auth-session";
 
@@ -12,5 +12,5 @@ export default async function HomePage() {
     }
   }
 
-  return <LoginScreen />;
+  return <LandingPage />;
 }
