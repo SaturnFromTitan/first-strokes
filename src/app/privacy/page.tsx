@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPageShell title="Privacy Policy" lastUpdated="2026-03-02">
+    <LegalPageShell title="Privacy Policy" lastUpdated="2026-04-22">
       <section>
         <h2>Introduction</h2>
         <p>
@@ -72,18 +72,19 @@ export default function PrivacyPolicyPage() {
         <h2>Data Storage and Security</h2>
         <p>
           Your data is stored on secure, industry-standard cloud infrastructure.
-          Friend images are stored in cloud storage, and account data is stored
-          in a managed database. We use HTTPS for all data transmission.
+          Friend images are stored in Vercel Blob, and account data is stored in
+          a managed Postgres database. We use HTTPS for all data transmission.
         </p>
       </section>
 
       <section>
         <h2>Data Retention and Deletion</h2>
         <p>
-          We retain your data for as long as your account is active. You may
-          request deletion of your account and all associated data at any time
-          by contacting us. Upon request, we will delete your data within 30
-          days.
+          We retain your data for as long as your account is active. You can
+          delete your account and all associated data at any time from the
+          settings menu inside the app. Deletion is immediate and permanent: it
+          removes your account record, friend configurations, and uploaded
+          images. If you prefer, you may also request deletion by contacting us.
         </p>
       </section>
 
@@ -175,6 +176,54 @@ export default function PrivacyPolicyPage() {
             marketplace). Your account and friend data are stored here.{" "}
             <a
               href="https://www.neon.tech/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Privacy policy
+            </a>
+            .
+          </li>
+          <li>
+            <strong>
+              <a
+                href="https://vercel.com/storage/blob"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                Vercel Blob
+              </a>
+            </strong>{" "}
+            — for storing friend images you upload.{" "}
+            <a
+              href="https://vercel.com/legal/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              Privacy policy
+            </a>
+            .
+          </li>
+          <li>
+            <strong>
+              <a
+                href="https://sentry.io"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2"
+              >
+                Sentry
+              </a>
+            </strong>{" "}
+            — for error monitoring. When the app encounters an error, technical
+            diagnostic data (such as the error message, stack trace, browser
+            type, and the URL where the error occurred) is sent to Sentry to
+            help us fix bugs. We do not send performance traces, session
+            replays, or friend images and other content you upload.{" "}
+            <a
+              href="https://sentry.io/privacy/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-2"
