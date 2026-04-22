@@ -1,7 +1,6 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
-import { Bug, LogOut, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
+import { LogOut, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -180,31 +179,6 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
               <Trash2 className="h-5 w-5" />
               Delete Account
             </Button>
-          )}
-
-          {process.env.NEXT_PUBLIC_SENTRY_DSN && (
-            <>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  Sentry.captureException(new Error("sentry client test"));
-                }}
-                className="min-h-14 justify-start px-5 text-base md:min-h-14"
-              >
-                <Bug className="h-5 w-5" />
-                Test Client Error
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  void fetch("/api/sentry-test");
-                }}
-                className="min-h-14 justify-start px-5 text-base md:min-h-14"
-              >
-                <Bug className="h-5 w-5" />
-                Test Server Error
-              </Button>
-            </>
           )}
 
           {deleteStage === "gating" && (
