@@ -30,8 +30,10 @@ function collectTasks(): Task[] {
   // Mascot variants — 512px wide WebP.
   const mascotDir = path.join(ASSETS_DIR, 'images', 'mascot');
   if (fs.existsSync(mascotDir)) {
+    const imageExts = new Set(['.png', '.jpg', '.jpeg', '.webp']);
     for (const file of fs.readdirSync(mascotDir)) {
       const ext = path.extname(file);
+      if (!imageExts.has(ext.toLowerCase())) continue;
       const variant = path.basename(file, ext);
       tasks.push({
         kind: 'optimize',
