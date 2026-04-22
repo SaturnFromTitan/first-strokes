@@ -45,7 +45,7 @@ export function HeroSection() {
       <GoogleSignInButton />
 
       <p className="text-ink text-base font-semibold md:text-lg">
-        Free · No ads · Shortlived Fun
+        Free · No ads · Short-lived Fun
       </p>
     </SectionContainer>
   );
