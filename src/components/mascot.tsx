@@ -8,6 +8,15 @@ export type MascotVariant =
   | "dance"
   | "sign";
 
+export const ALL_MASCOT_VARIANTS: readonly MascotVariant[] = [
+  "idle",
+  "wave",
+  "cheer",
+  "peek",
+  "dance",
+  "sign",
+];
+
 // Vertical offset (in % of image height) to align keyboard baselines.
 // Measured from the optimized 512×512 webp content bounds.
 // Positive = shift down, negative = shift up relative to idle baseline.

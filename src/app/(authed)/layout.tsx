@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { MascotPreloader } from "~/components/mascot-preloader";
 import { getAuthSession } from "~/server/auth-session";
 
 export default async function AuthedLayout({
@@ -11,5 +12,10 @@ export default async function AuthedLayout({
   if (!session?.user) {
     redirect("/");
   }
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <MascotPreloader />
+    </>
+  );
 }
