@@ -5,7 +5,6 @@ import { Fredoka } from "next/font/google";
 
 import { BackgroundBlobs } from "~/components/background-blobs";
 import { Providers } from "~/components/providers";
-import { getAuthSession } from "~/server/auth-session";
 
 export const metadata: Metadata = {
   title: "First Strokes - Learn Your Letters!",
@@ -20,16 +19,14 @@ const fredoka = Fredoka({
   display: "swap",
 });
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await getAuthSession();
-
   return (
     <html lang="en">
       <body className={`${fredoka.variable} font-sans antialiased`}>
         <BackgroundBlobs />
-        <Providers session={session}>{children}</Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

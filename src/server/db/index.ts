@@ -1,18 +1,21 @@
-import { drizzle } from 'drizzle-orm/postgres-js';
+import { neon } from '@neondatabase/serverless';
+import { drizzle as drizzleNeon } from 'drizzle-orm/neon-http';
+import {
+  drizzle as drizzlePg,
+  type PostgresJsDatabase,
+} from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
 import { env } from '~/env';
 import * as schema from './schema';
 
-/**
- * Cache the database connection in development. This avoids creating a new connection on every HMR
- * update.
- */
-const globalForDb = globalThis as unknown as {
-  conn: postgres.Sql | undefined;
-};
+// Neon's HTTP driver only speaks to Neon's SQL-over-HTTP proxy. Local dev runs against vanilla
+// Postgres in Docker, so we fall back to postgres-js in that case. Both drivers expose the same
+// chainable query-builder API, so a single typed surface is fine.
+const isNeon = /\.neon\.tech(?::|\/|$)/i.test(env.DATABASE_URL);
 
-const conn = globalForDb.conn ?? postgres(env.DATABASE_URL);
-if (env.NODE_ENV !== 'production') globalForDb.conn = conn;
+const client = isNeon
+  ? drizzleNeon(neon(env.DATABASE_URL), { schema })
+  : drizzlePg(postgres(env.DATABASE_URL), { schema });
 
-export const db = drizzle(conn, { schema });
+export const db = client as unknown as PostgresJsDatabase<typeof schema>;
