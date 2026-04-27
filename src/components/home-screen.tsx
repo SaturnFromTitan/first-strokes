@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Mascot } from "~/components/mascot";
 import { SettingsModal } from "~/components/settings-modal";
 import { Button } from "~/components/ui/button";
+import { useFriends } from "~/lib/friend-context";
 
 const WAVE_DURATION = 900;
 const IDLE_WAVE_DELAY = 10_000;
@@ -14,8 +15,11 @@ const INITIAL_WAVE_DELAY = 2_000;
 
 export function HomeScreen() {
   const router = useRouter();
+  const { friends } = useFriends();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [waving, setWaving] = useState(false);
+
+  const hasPlayableFriend = friends.some((f) => f.isActive);
 
   useEffect(() => {
     if (document.fullscreenElement) void document.exitFullscreen?.();
@@ -61,7 +65,9 @@ export function HomeScreen() {
         <div className="flex items-center gap-8">
           <Button
             onClick={() => {
-              void document.documentElement.requestFullscreen?.();
+              if (hasPlayableFriend) {
+                void document.documentElement.requestFullscreen?.();
+              }
               router.push("/play");
             }}
             aria-label="Play"
