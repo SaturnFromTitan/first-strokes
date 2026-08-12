@@ -88,7 +88,7 @@ export function FriendGrid() {
             }}
             className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out select-none hover:-translate-y-2 hover:scale-105 active:scale-95"
           >
-            <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-lg">
+            <div className="hover:border-primary relative aspect-square w-full overflow-hidden rounded-3xl border-4 border-transparent shadow-lg transition-colors">
               {friend.image ? (
                 <Image
                   src={friend.image}
