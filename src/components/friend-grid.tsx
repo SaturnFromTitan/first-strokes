@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -12,7 +13,8 @@ import { useFriends } from "~/lib/friend-context";
 import { usePending } from "~/lib/pending-context";
 
 export function FriendGrid() {
-  const { friends, isLoading } = useFriends();
+  const { friends, isLoading, isPlayHistoryReady, isFriendOnCooldown } =
+    useFriends();
   const { navigate } = usePending();
   const router = useRouter();
 
@@ -22,9 +24,11 @@ export function FriendGrid() {
     router.prefetch("/home");
     router.prefetch("/configure");
     for (const friend of friends) {
-      if (friend.isActive) router.prefetch(`/play/${friend.id}`);
+      if (friend.isActive && !isFriendOnCooldown(friend.id)) {
+        router.prefetch(`/play/${friend.id}`);
+      }
     }
-  }, [friends, router]);
+  }, [friends, isFriendOnCooldown, router]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -43,7 +47,7 @@ export function FriendGrid() {
       document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, [navigate]);
 
-  if (isLoading) {
+  if (isLoading || !isPlayHistoryReady) {
     return <LoadingPage />;
   }
 
@@ -77,37 +81,55 @@ export function FriendGrid() {
       />
 
       <div className="grid w-full max-w-3xl grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8">
-        {activeFriends.map((friend) => (
-          <button
-            key={friend.id}
-            onClick={() => {
-              if (!document.fullscreenElement) {
-                void document.documentElement.requestFullscreen?.();
+        {activeFriends.map((friend) => {
+          const isOnCooldown = isFriendOnCooldown(friend.id);
+
+          return (
+            <button
+              key={friend.id}
+              disabled={isOnCooldown}
+              aria-label={
+                isOnCooldown
+                  ? `${friend.name}, already played`
+                  : `Play with ${friend.name}`
               }
-              navigate(`/play/${friend.id}`);
-            }}
-            className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-transform duration-300 ease-out select-none hover:-translate-y-2 hover:scale-105 active:scale-95"
-          >
-            <div className="hover:border-primary relative aspect-square w-full overflow-hidden rounded-3xl border-4 border-transparent shadow-lg transition-colors">
-              {friend.image ? (
-                <Image
-                  src={friend.image}
-                  alt={friend.name}
-                  fill
-                  className="object-cover"
-                  draggable={false}
-                  unoptimized
-                />
-              ) : (
-                <Mascot
-                  variant="sign"
-                  size="h-full w-full"
-                  className="bg-muted p-4"
-                />
-              )}
-            </div>
-          </button>
-        ))}
+              onClick={() => {
+                if (!document.fullscreenElement) {
+                  void document.documentElement.requestFullscreen?.();
+                }
+                navigate(`/play/${friend.id}`);
+              }}
+              className="focus-ring flex flex-col items-center gap-3 rounded-3xl transition-all duration-300 ease-out select-none hover:-translate-y-2 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:saturate-50 disabled:hover:translate-y-0 disabled:hover:scale-100 disabled:active:scale-100"
+            >
+              <div className="hover:border-primary relative aspect-square w-full overflow-hidden rounded-3xl border-4 border-transparent shadow-lg transition-colors">
+                {friend.image ? (
+                  <Image
+                    src={friend.image}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    draggable={false}
+                    unoptimized
+                  />
+                ) : (
+                  <Mascot
+                    variant="sign"
+                    size="h-full w-full"
+                    className="bg-muted p-4"
+                  />
+                )}
+                {isOnCooldown && (
+                  <span
+                    aria-hidden="true"
+                    className="bg-mint text-ink shadow-soft absolute top-3 right-3 flex h-12 w-12 items-center justify-center rounded-full"
+                  >
+                    <Check className="h-7 w-7" strokeWidth={4} />
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
       </div>
     </main>
   );

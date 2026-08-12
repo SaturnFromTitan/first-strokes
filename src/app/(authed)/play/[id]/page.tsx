@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { LetterGame } from "~/components/letter-game";
@@ -10,15 +10,28 @@ import { Button } from "~/components/ui/button";
 import { useFriends } from "~/lib/friend-context";
 
 export default function PlayFriendRoute() {
-  const { friends, isLoading: isFriendsLoading } = useFriends();
+  const {
+    friends,
+    isLoading: isFriendsLoading,
+    isPlayHistoryReady,
+    isFriendOnCooldown,
+    markFriendPlayed,
+  } = useFriends();
   const router = useRouter();
   const params = useParams();
   const [completed, setCompleted] = useState(false);
 
   const friendId = Number(params.id);
   const friend = friends.find((entry) => entry.id === friendId);
+  const isOnCooldown = friend ? isFriendOnCooldown(friend.id) : false;
 
-  if (isFriendsLoading) {
+  useEffect(() => {
+    if (isPlayHistoryReady && friend && isOnCooldown && !completed) {
+      router.replace("/play");
+    }
+  }, [completed, friend, isOnCooldown, isPlayHistoryReady, router]);
+
+  if (isFriendsLoading || !isPlayHistoryReady) {
     return <LoadingPage />;
   }
 
@@ -42,10 +55,17 @@ export default function PlayFriendRoute() {
     );
   }
 
+  if (isOnCooldown) {
+    return <LoadingPage />;
+  }
+
   return (
     <LetterGame
       friend={friend}
-      onComplete={() => setCompleted(true)}
+      onComplete={() => {
+        markFriendPlayed(friend.id);
+        setCompleted(true);
+      }}
       onExit={() => router.push("/play")}
     />
   );
