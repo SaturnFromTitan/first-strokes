@@ -1,12 +1,22 @@
 "use client";
 
-import { LogOut, Trash2, Users, Volume2, VolumeX, X } from "lucide-react";
+import {
+  Check,
+  LogOut,
+  RotateCcw,
+  Trash2,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LegalLinks } from "~/components/legal-links";
 import { Button } from "~/components/ui/button";
 import { useAuth } from "~/lib/auth-context";
+import { useFriends } from "~/lib/friend-context";
 import { useFocusTrap } from "~/lib/use-focus-trap";
 import { usePending } from "~/lib/pending-context";
 import { playModalClose, playModalOpen } from "~/lib/sound";
@@ -28,6 +38,7 @@ function makeGateQuestion() {
 
 export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const { signOut } = useAuth();
+  const { friends, isFriendOnCooldown, resetPlayedFriends } = useFriends();
   const { navigate } = usePending();
   const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -39,6 +50,11 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const [gateInput, setGateInput] = useState("");
   const [gateError, setGateError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [playedFriendsReset, setPlayedFriendsReset] = useState(false);
+
+  const hasPlayedFriends = friends.some((friend) =>
+    isFriendOnCooldown(friend.id),
+  );
 
   const requestClose = useCallback(() => {
     playModalClose();
@@ -67,6 +83,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
       setGateInput("");
       setGateError(false);
       setErrorMessage(null);
+      setPlayedFriendsReset(false);
     }
   }, [open]);
 
@@ -156,6 +173,25 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           >
             <Users className="h-5 w-5" />
             Configure Friends
+          </Button>
+
+          <Button
+            variant="secondary"
+            disabled={!hasPlayedFriends}
+            onClick={() => {
+              resetPlayedFriends();
+              setPlayedFriendsReset(true);
+            }}
+            className="min-h-14 justify-start px-5 text-base md:min-h-14"
+          >
+            {playedFriendsReset ? (
+              <Check className="h-5 w-5" />
+            ) : (
+              <RotateCcw className="h-5 w-5" />
+            )}
+            {playedFriendsReset
+              ? "Played Friends Reset"
+              : "Reset Played Friends"}
           </Button>
 
           <Button

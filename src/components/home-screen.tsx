@@ -15,11 +15,13 @@ const INITIAL_WAVE_DELAY = 2_000;
 
 export function HomeScreen() {
   const router = useRouter();
-  const { friends } = useFriends();
+  const { friends, isFriendOnCooldown } = useFriends();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [waving, setWaving] = useState(false);
 
-  const hasPlayableFriend = friends.some((f) => f.isActive);
+  const hasPlayableFriend = friends.some(
+    (friend) => friend.isActive && !isFriendOnCooldown(friend.id),
+  );
 
   useEffect(() => {
     if (document.fullscreenElement) void document.exitFullscreen?.();
