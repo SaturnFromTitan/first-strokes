@@ -4,7 +4,7 @@
  */
 import './src/env.ts';
 
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
@@ -37,6 +37,8 @@ export default hasSentry
       authToken: process.env.SENTRY_AUTH_TOKEN,
       silent: !process.env.CI,
       widenClientFileUpload: true,
-      disableLogger: true,
+      webpack: {
+        treeshake: { removeDebugLogging: true },
+      },
     })
   : config;
