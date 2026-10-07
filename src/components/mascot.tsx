@@ -1,12 +1,7 @@
 import Image from "next/image";
 
 export type MascotVariant =
-  | "idle"
-  | "wave"
-  | "cheer"
-  | "peek"
-  | "dance"
-  | "sign";
+  "idle" | "wave" | "cheer" | "peek" | "dance" | "sign";
 
 export const ALL_MASCOT_VARIANTS: readonly MascotVariant[] = [
   "idle",
