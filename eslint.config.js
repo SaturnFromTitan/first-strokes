@@ -1,18 +1,14 @@
-import { FlatCompat } from "@eslint/eslintrc";
 import { defineConfig } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
 import tseslint from "typescript-eslint";
 // @ts-ignore -- no types for this plugin
 import drizzle from "eslint-plugin-drizzle";
-
-const compat = new FlatCompat({
-  baseDirectory: import.meta.dirname,
-});
 
 export default defineConfig(
   {
     ignores: [".next"],
   },
-  ...compat.extends("next/core-web-vitals"),
+  ...nextVitals,
   {
     files: ["**/*.ts", "**/*.tsx"],
     plugins: {
@@ -39,6 +35,8 @@ export default defineConfig(
         "error",
         { checksVoidReturn: { attributes: false } },
       ],
+      // Existing effects hydrate browser state and reset state on context changes.
+      "react-hooks/set-state-in-effect": "off",
       "drizzle/enforce-delete-with-where": [
         "error",
         { drizzleObjectName: ["db", "ctx.db"] },

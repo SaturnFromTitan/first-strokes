@@ -53,7 +53,7 @@ function sessionToUser(session: {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
-  const { runRedirect } = usePending();
+  const { navigate, runRedirect } = usePending();
   const isDevMode = isAuthDisabled();
 
   const user: User | null = isDevMode
@@ -65,24 +65,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isLoading = isDevMode ? false : status === "loading";
 
   const signInWithGoogle = useCallback(() => {
+    if (isDevMode) {
+      navigate("/home");
+      return;
+    }
     runRedirect(() => {
-      if (isDevMode) {
-        window.location.href = "/home";
-        return;
-      }
       void nextAuthSignIn("google", { callbackUrl: "/home" });
     });
-  }, [isDevMode, runRedirect]);
+  }, [isDevMode, navigate, runRedirect]);
 
   const signOut = useCallback(() => {
+    if (isDevMode) {
+      navigate("/");
+      return;
+    }
     runRedirect(() => {
-      if (isDevMode) {
-        window.location.href = "/";
-        return;
-      }
       void nextAuthSignOut({ callbackUrl: "/" });
     });
-  }, [isDevMode, runRedirect]);
+  }, [isDevMode, navigate, runRedirect]);
 
   return (
     <AuthContext.Provider
