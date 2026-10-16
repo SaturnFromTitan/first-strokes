@@ -8,16 +8,11 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  experimental: {
-    reactCompiler: true,
-  },
+  reactCompiler: true,
   images: {
     formats: ['image/webp'],
   },
-  // these are validated as separate CI checks
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  // TypeScript is validated as a separate CI check.
   typescript: {
     ignoreBuildErrors: true,
   },
