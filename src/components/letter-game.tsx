@@ -64,7 +64,14 @@ export function LetterGame({ friend, onComplete, onExit }: LetterGameProps) {
         setMascotVariant("peek");
       }
     },
-    [activeIndex, letters, completedLetters, onComplete, onExit],
+    [
+      activeIndex,
+      letters,
+      completedLetters,
+      onComplete,
+      onExit,
+      setActiveIndex,
+    ],
   );
 
   useEffect(() => {
