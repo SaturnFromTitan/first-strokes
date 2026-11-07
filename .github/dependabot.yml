@@ -21,6 +21,9 @@ updates:
       interval: quarterly
     cooldown:
       default-days: 3
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
     groups:
       npm-updates:
         patterns: ["*"]
